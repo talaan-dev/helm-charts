@@ -14,6 +14,9 @@ All notable changes to this project are documented here. The format follows
   its headless-Service name), the secret comes from `existingSecret` (`cluster.secretKey`), pods start in
   parallel, and a PodDisruptionBudget keeps a majority (`maxUnavailable: 1`). The chart refuses an even or
   smaller-than-3 `replicaCount`. Install it as a new release: members start from empty data.
+  Members prefer different nodes (pod anti-affinity, overridable with `affinity`), volumes are kept on delete
+  and scale-down, the api-token key is required in cluster mode, and the install notes show how to check the
+  cluster and how to scale it (`cluster add` / `cluster remove`). Found in review by Carl.
 
 ### Fixed
 - Read replicas (`replicaCount > 1`, pods 1..n-1) failed to start with image 0.2.0, which was built without

@@ -1,0 +1,23 @@
+{{- $fn := include "talaan.fullname" . -}}
+Talaan {{ .Chart.AppVersion }} is starting in namespace {{ .Release.Namespace }}.
+
+LDAP: {{ $fn }}.{{ .Release.Namespace }}.svc:{{ .Values.service.ldapPort }}   HTTP: {{ $fn }}.{{ .Release.Namespace }}.svc:{{ .Values.service.httpPort }}
+{{- if .Values.cluster.enabled }}
+
+Raft cluster of {{ .Values.replicaCount }} members. Check it:
+  kubectl -n {{ .Release.Namespace }} exec {{ $fn }}-0 -- talaan --config /etc/talaan/talaan.toml cluster status
+
+Writes on a follower get a referral to the leader; use clients that follow referrals.
+
+Scaling changes the member list but not the cluster by itself:
+- up:   raise replicaCount, wait for the new pods, then for each new pod N (id N+1):
+        kubectl -n {{ .Release.Namespace }} exec {{ $fn }}-0 -- talaan --config /etc/talaan/talaan.toml cluster add <N+1> \
+          --raft-url http://{{ $fn }}-<N>.{{ $fn }}-headless.{{ .Release.Namespace }}.svc:8080 \
+          --ldap-url ldap://{{ $fn }}-<N>.{{ $fn }}-headless.{{ .Release.Namespace }}.svc:3389 \
+          --api-url  http://{{ $fn }}-<N>.{{ $fn }}-headless.{{ .Release.Namespace }}.svc:8080
+- down: first `cluster remove <id>` for each member that goes, then lower replicaCount.
+Never bring back a removed id with empty data.
+{{- else if gt (int .Values.replicaCount) 1 }}
+
+Pod 0 is the primary; send writes to {{ $fn }}-primary. The others are read replicas.
+{{- end }}
