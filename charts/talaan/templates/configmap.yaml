@@ -1,0 +1,27 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "talaan.fullname" . }}
+  labels: {{- include "talaan.labels" . | nindent 4 }}
+data:
+  talaan.toml: |
+    suffix = {{ .Values.suffix | quote }}
+    data_dir = "/var/lib/talaan"
+    admin_password_file = "/etc/talaan/secret/admin-password"
+    log_format = {{ .Values.logFormat | quote }}
+
+    [ldap]
+    listen = "0.0.0.0:3389"
+    {{- if .Values.ldaps.enabled }}
+    ldaps_listen = "0.0.0.0:3636"
+    tls_cert = "/etc/talaan/tls/tls.crt"
+    tls_key = "/etc/talaan/tls/tls.key"
+    {{- end }}
+
+    [http]
+    listen = "0.0.0.0:8080"
+
+    [modules]
+    {{- range $k, $v := .Values.modules }}
+    {{ $k }} = {{ $v }}
+    {{- end }}

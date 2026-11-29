@@ -1,0 +1,101 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ include "talaan.fullname" . }}
+  labels: {{- include "talaan.labels" . | nindent 4 }}
+spec:
+  # One writer: replication (Raft) is planned for v0.3.
+  replicas: 1
+  serviceName: {{ include "talaan.fullname" . }}
+  selector:
+    matchLabels: {{- include "talaan.selector" . | nindent 6 }}
+  template:
+    metadata:
+      labels: {{- include "talaan.labels" . | nindent 8 }}
+      annotations:
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: talaan
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          args: ["--config", "/etc/talaan/talaan.toml", "serve"]
+          env:
+            - name: HOSTNAME
+              valueFrom: { fieldRef: { fieldPath: metadata.name } }
+            - name: TALAAN_API_TOKEN
+              valueFrom:
+                secretKeyRef: { name: {{ .Values.existingSecret }}, key: api-token, optional: true }
+            {{- if .Values.modules.otlp }}
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: {{ .Values.otlpEndpoint | quote }}
+            {{- end }}
+            {{- range $i, $w := .Values.webhooks }}
+            {{- if eq $i 0 }}
+            - name: TALAAN_WEBHOOK_URL
+              value: {{ $w.url | quote }}
+            {{- if $w.secretKey }}
+            - name: TALAAN_WEBHOOK_SECRET
+              valueFrom:
+                secretKeyRef: { name: {{ $.Values.existingSecret }}, key: {{ $w.secretKey }} }
+            {{- end }}
+            {{- end }}
+            {{- end }}
+          ports:
+            - { name: ldap, containerPort: 3389 }
+            {{- if .Values.ldaps.enabled }}
+            - { name: ldaps, containerPort: 3636 }
+            {{- end }}
+            - { name: http, containerPort: 8080 }
+          livenessProbe:
+            httpGet: { path: /livez, port: http }
+          readinessProbe:
+            httpGet: { path: /readyz, port: http }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+          resources: {{- toYaml .Values.resources | nindent 12 }}
+          volumeMounts:
+            - { name: data, mountPath: /var/lib/talaan }
+            - { name: config, mountPath: /etc/talaan/talaan.toml, subPath: talaan.toml }
+            - { name: secret, mountPath: /etc/talaan/secret, readOnly: true }
+            {{- if .Values.ldaps.enabled }}
+            - { name: tls, mountPath: /etc/talaan/tls, readOnly: true }
+            {{- end }}
+      volumes:
+        - name: config
+          configMap: { name: {{ include "talaan.fullname" . }} }
+        - name: secret
+          secret: { secretName: {{ .Values.existingSecret }}, defaultMode: 0400 }
+        {{- if .Values.ldaps.enabled }}
+        - name: tls
+          secret: { secretName: {{ required "ldaps.tlsSecret is required when ldaps.enabled" .Values.ldaps.tlsSecret }}, defaultMode: 0400 }
+        {{- end }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector: {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations: {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity: {{- toYaml . | nindent 8 }}
+      {{- end }}
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: [ReadWriteOnce]
+        {{- if .Values.persistence.storageClass }}
+        storageClassName: {{ .Values.persistence.storageClass }}
+        {{- end }}
+        resources:
+          requests:
+            storage: {{ .Values.persistence.size }}

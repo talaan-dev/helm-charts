@@ -1,0 +1,46 @@
+name: ci
+on:
+  push:
+    branches: [main]
+    tags: ["*-[0-9]*"]   # <chart>-<version>, e.g. talaan-0.1.0
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-helm@v4
+      - name: Lint and render every chart
+        run: |
+          for c in charts/*/; do
+            helm lint "$c"
+            helm template t "$c" > /dev/null
+          done
+      - name: Render the talaan chart with every option on
+        run: helm template t charts/talaan --set ldaps.enabled=true --set ldaps.tlsSecret=tls --set serviceMonitor.enabled=true --set modules.otlp=true > /dev/null
+
+  publish:
+    needs: lint
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-helm@v4
+      - name: Package and push to ghcr.io as an OCI chart
+        env:
+          TAG: ${{ github.ref_name }}
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          set -euo pipefail
+          chart="${TAG%-*}"; version="${TAG##*-}"
+          test "$(helm show chart "charts/$chart" | awk '/^version:/ {print $2}')" = "$version" \
+            || { echo "tag $TAG does not match charts/$chart version"; exit 1; }
+          echo "$TOKEN" | helm registry login ghcr.io -u "$ACTOR" --password-stdin
+          helm package "charts/$chart"
+          helm push "$chart-$version.tgz" oci://ghcr.io/talaan-dev/charts

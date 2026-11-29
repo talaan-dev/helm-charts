@@ -1,0 +1,51 @@
+image:
+  repository: ghcr.io/talaan-dev/talaan
+  tag: ""            # defaults to the chart appVersion
+  pullPolicy: IfNotPresent
+
+suffix: dc=example,dc=org
+logFormat: json
+
+# Secret with keys `admin-password` (required, >= 12 chars) and optionally `api-token` (>= 32 chars).
+# kubectl create secret generic talaan --from-literal=admin-password=... --from-literal=api-token=...
+existingSecret: talaan
+
+modules:
+  api: true
+  scim: true
+  metrics: true
+  webhooks: true
+  otlp: false
+
+# OTLP/HTTP collector, used when modules.otlp is true.
+otlpEndpoint: http://otel-collector.observability:4318
+
+webhooks: []
+#  - url: https://hooks.example.org/talaan
+#    secretKey: webhook-secret        # key in existingSecret holding the HMAC secret
+
+ldaps:
+  enabled: false
+  tlsSecret: ""      # a kubernetes.io/tls Secret, e.g. from cert-manager
+
+persistence:
+  size: 1Gi
+  storageClass: ""
+
+service:
+  type: ClusterIP
+  ldapPort: 389
+  ldapsPort: 636
+  httpPort: 8080
+
+serviceMonitor:
+  enabled: false     # needs the Prometheus Operator CRDs
+  interval: 30s
+
+resources:
+  requests: { cpu: 10m, memory: 32Mi }
+  limits: { memory: 128Mi }
+
+nodeSelector: {}
+tolerations: []
+affinity: {}

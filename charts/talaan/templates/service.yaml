@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "talaan.fullname" . }}
+  labels: {{- include "talaan.labels" . | nindent 4 }}
+spec:
+  type: {{ .Values.service.type }}
+  selector: {{- include "talaan.selector" . | nindent 4 }}
+  ports:
+    - { name: ldap, port: {{ .Values.service.ldapPort }}, targetPort: ldap }
+    {{- if .Values.ldaps.enabled }}
+    - { name: ldaps, port: {{ .Values.service.ldapsPort }}, targetPort: ldaps }
+    {{- end }}
+    - { name: http, port: {{ .Values.service.httpPort }}, targetPort: http }
