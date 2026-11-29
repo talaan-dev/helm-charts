@@ -2,8 +2,32 @@ apiVersion: v2
 name: talaan
 description: Lightweight LDAPv3 + SCIM directory with a full change history
 type: application
-version: 0.2.0
-appVersion: "0.1.0"
+version: 0.3.0
+appVersion: "0.2.0"
 home: https://github.com/talaan-dev/talaan
 sources: [https://github.com/talaan-dev/talaan]
 keywords: [ldap, scim, directory, identity]
+icon: https://raw.githubusercontent.com/talaan-dev/docs/main/src/talaan.svg
+annotations:
+  artifacthub.io/license: Apache-2.0
+  artifacthub.io/category: security
+  artifacthub.io/prerelease: "false"
+  artifacthub.io/links: |
+    - name: Documentation
+      url: https://talaan-dev.github.io/docs/
+    - name: Source
+      url: https://github.com/talaan-dev/talaan
+    - name: Chart source
+      url: https://github.com/talaan-dev/helm-charts
+  artifacthub.io/images: |
+    - name: talaan
+      image: ghcr.io/talaan-dev/talaan:0.2.0
+  artifacthub.io/changes: |
+    - kind: added
+      description: replicaCount (pod 0 is the primary, others are read replicas) with primary and headless Services
+    - kind: added
+      description: security, limits and acl values (login lockout, rate limits, access rules)
+    - kind: added
+      description: additionalSuffixes for several naming contexts
+    - kind: changed
+      description: dashboard and alerts include protection and replication

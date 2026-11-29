@@ -9,6 +9,7 @@ data:
     data_dir = "/var/lib/talaan"
     admin_password_file = "/etc/talaan/secret/admin-password"
     log_format = {{ .Values.logFormat | quote }}
+    additional_suffixes = [{{ range $i, $s := .Values.additionalSuffixes }}{{ if $i }}, {{ end }}{{ $s | quote }}{{ end }}]
 
     [ldap]
     listen = "0.0.0.0:3389"
@@ -21,7 +22,27 @@ data:
     [http]
     listen = "0.0.0.0:8080"
 
+    [security]
+    require_tls_for_bind = {{ .Values.security.requireTlsForBind }}
+    account_lockout_failures = {{ .Values.security.accountLockoutFailures }}
+    account_lockout_seconds = {{ .Values.security.accountLockoutSeconds }}
+    ip_lockout_failures = {{ .Values.security.ipLockoutFailures }}
+    ip_lockout_seconds = {{ .Values.security.ipLockoutSeconds }}
+
+    [limits]
+    requests_per_second_per_ip = {{ .Values.limits.requestsPerSecondPerIp | float64 }}
+    burst = {{ .Values.limits.burst | float64 }}
+    max_connections = {{ .Values.limits.maxConnections }}
+    max_connections_per_ip = {{ .Values.limits.maxConnectionsPerIp }}
+
+    [access]
+    keep_default_rules = {{ .Values.acl.keepDefaultRules }}
+
     [modules]
     {{- range $k, $v := .Values.modules }}
     {{ $k }} = {{ $v }}
+    {{- end }}
+    {{- with .Values.acl.rules }}
+
+    {{- toToml (dict "acl" .) | nindent 4 }}
     {{- end }}

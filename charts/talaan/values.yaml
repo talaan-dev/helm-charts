@@ -3,7 +3,12 @@ image:
   tag: ""            # defaults to the chart appVersion
   pullPolicy: IfNotPresent
 
+# Pod 0 is the primary; pods 1..n-1 are read replicas that follow it (needs an api-token in the secret).
+replicaCount: 1
+
 suffix: dc=example,dc=org
+# More naming contexts: another domain, or a child domain under `suffix`.
+additionalSuffixes: []
 logFormat: json
 
 # Secret with keys `admin-password` (required, >= 12 chars) and optionally `api-token` (>= 32 chars).
@@ -23,6 +28,29 @@ otlpEndpoint: http://otel-collector.observability:4318
 webhooks: []
 #  - url: https://hooks.example.org/talaan
 #    secretKey: webhook-secret        # key in existingSecret holding the HMAC secret
+
+security:
+  requireTlsForBind: false     # refuse password binds without LDAPS/StartTLS
+  accountLockoutFailures: 5    # failed binds before an account is locked (0 = never)
+  accountLockoutSeconds: 300
+  ipLockoutFailures: 20        # failed binds before a client address is locked (0 = never)
+  ipLockoutSeconds: 900
+
+limits:
+  requestsPerSecondPerIp: 0    # 0 = unlimited
+  burst: 0
+  maxConnections: 4096
+  maxConnectionsPerIp: 0
+
+# Access rules; the built-in ones (users read, users change their own password) stay unless
+# keepDefaultRules is false.
+acl:
+  keepDefaultRules: true
+  rules: []
+  # - subtree: ou=people,dc=example,dc=org
+  #   who: group:cn=helpdesk,ou=groups,dc=example,dc=org
+  #   allow: [read, write]
+  #   attributes: [telephoneNumber]
 
 ldaps:
   enabled: false

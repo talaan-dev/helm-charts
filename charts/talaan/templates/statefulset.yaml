@@ -4,9 +4,9 @@ metadata:
   name: {{ include "talaan.fullname" . }}
   labels: {{- include "talaan.labels" . | nindent 4 }}
 spec:
-  # One writer: replication (Raft) is planned for v0.3.
-  replicas: 1
-  serviceName: {{ include "talaan.fullname" . }}
+# Pod 0 is the primary (the only writer); the others are read replicas.
+  replicas: {{ .Values.replicaCount }}
+  serviceName: {{ include "talaan.fullname" . }}-headless
   selector:
     matchLabels: {{- include "talaan.selector" . | nindent 6 }}
   template:
@@ -33,6 +33,18 @@ spec:
             - name: TALAAN_API_TOKEN
               valueFrom:
                 secretKeyRef: { name: {{ .Values.existingSecret }}, key: api-token, optional: true }
+            {{- if gt (int .Values.replicaCount) 1 }}
+            {{- $fn := include "talaan.fullname" . }}
+            - name: TALAAN_REPLICATION_ROLE
+              value: auto
+            - name: TALAAN_REPLICATION_PRIMARY_URL
+              value: "http://{{ $fn }}-0.{{ $fn }}-headless.{{ .Release.Namespace }}.svc:8080"
+            - name: TALAAN_REPLICATION_PRIMARY_LDAP_URL
+              value: "ldap://{{ $fn }}-primary.{{ .Release.Namespace }}.svc:{{ .Values.service.ldapPort }}"
+            - name: TALAAN_REPLICATION_TOKEN
+              valueFrom:
+                secretKeyRef: { name: {{ .Values.existingSecret }}, key: api-token }
+            {{- end }}
             {{- if .Values.modules.otlp }}
             - name: OTEL_EXPORTER_OTLP_ENDPOINT
               value: {{ .Values.otlpEndpoint | quote }}

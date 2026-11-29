@@ -12,3 +12,37 @@ spec:
     - { name: ldaps, port: {{ .Values.service.ldapsPort }}, targetPort: ldaps }
     {{- end }}
     - { name: http, port: {{ .Values.service.httpPort }}, targetPort: http }
+---
+# Stable per-pod DNS names; replicas reach the primary as <name>-0.<name>-headless.
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "talaan.fullname" . }}-headless
+  labels: {{- include "talaan.labels" . | nindent 4 }}
+spec:
+  clusterIP: None
+  publishNotReadyAddresses: true
+  selector: {{- include "talaan.selector" . | nindent 4 }}
+  ports:
+    - { name: ldap, port: 3389, targetPort: ldap }
+    - { name: http, port: 8080, targetPort: http }
+{{- if gt (int .Values.replicaCount) 1 }}
+---
+# The primary only: send writes here (replicas refer clients to it).
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "talaan.fullname" . }}-primary
+  labels: {{- include "talaan.labels" . | nindent 4 }}
+spec:
+  type: {{ .Values.service.type }}
+  selector:
+    {{- include "talaan.selector" . | nindent 4 }}
+    statefulset.kubernetes.io/pod-name: {{ include "talaan.fullname" . }}-0
+  ports:
+    - { name: ldap, port: {{ .Values.service.ldapPort }}, targetPort: ldap }
+    {{- if .Values.ldaps.enabled }}
+    - { name: ldaps, port: {{ .Values.service.ldapsPort }}, targetPort: ldaps }
+    {{- end }}
+    - { name: http, port: {{ .Values.service.httpPort }}, targetPort: http }
+{{- end }}
