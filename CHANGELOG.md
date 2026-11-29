@@ -4,6 +4,21 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/).
 
+## Unreleased (talaan-0.4.0, with Talaan 0.3.0)
+
+### Added
+- `modules.gateway` (default false) and `gateway.cacheTtl` / `gateway.trustedProxies`: Talaan as
+  the forward-auth backend for API gateways. Needs image 0.3.0, so it ships with appVersion 0.3.0
+  (older binaries refuse the unknown `gateway` key).
+- `cluster.enabled`: a Raft cluster with automatic failover. Every pod is a member (id = ordinal + 1, listed by
+  its headless-Service name), the secret comes from `existingSecret` (`cluster.secretKey`), pods start in
+  parallel, and a PodDisruptionBudget keeps a majority (`maxUnavailable: 1`). The chart refuses an even or
+  smaller-than-3 `replicaCount`. Install it as a new release: members start from empty data.
+
+### Fixed
+- Read replicas (`replicaCount > 1`, pods 1..n-1) failed to start with image 0.2.0, which was built without
+  the `replica` feature. Image 0.3.0 includes it.
+
 ## talaan-0.3.1 - 2026-11-30
 
 ### Fixed

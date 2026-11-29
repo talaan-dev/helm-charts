@@ -8,6 +8,10 @@ and a stray top-level key `dc` appears. Refuse to install a wrong suffix silentl
 {{- fail (printf "suffix was split at a comma by --set (suffix=%q, stray %s=%v). Escape the commas: --set suffix='%s\\,%s=%v' or put suffix in a values file." $.Values.suffix $k (index $.Values $k) $.Values.suffix $k (index $.Values $k)) }}
 {{- end }}
 {{- end }}
+{{- if $.Values.cluster.enabled }}
+{{- $n := int $.Values.replicaCount }}
+{{- if or (lt $n 3) (eq (mod $n 2) 0) }}{{ fail (printf "cluster.enabled needs replicaCount 3, 5 or 7 (got %d): an odd number keeps a majority after a loss" $n) }}{{ end }}
+{{- end }}
 {{- range $s := $.Values.additionalSuffixes }}
 {{- if not (contains "=" $s) }}{{ fail (printf "additionalSuffixes entry %q is not a DN" $s) }}{{ end }}
 {{- end }}

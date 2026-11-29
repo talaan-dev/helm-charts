@@ -22,6 +22,19 @@ data:
 
     [http]
     listen = "0.0.0.0:8080"
+    {{- if .Values.cluster.enabled }}
+    {{- $fn := include "talaan.fullname" . }}
+
+    # Each pod is member <ordinal + 1> (from HOSTNAME); every pod lists them all.
+    [cluster]
+    secret_file = "/etc/talaan/secret/{{ .Values.cluster.secretKey }}"
+    snapshot_every = {{ int .Values.cluster.snapshotEvery }}
+    [cluster.members]
+    {{- range $i := until (int .Values.replicaCount) }}
+    {{- $host := printf "%s-%d.%s-headless.%s.svc" $fn $i $fn $.Release.Namespace }}
+    {{ add $i 1 }} = { raft_url = "http://{{ $host }}:8080", ldap_url = "ldap://{{ $host }}:3389", api_url = "http://{{ $host }}:8080" }
+    {{- end }}
+    {{- end }}
 
     [security]
     require_tls_for_bind = {{ .Values.security.requireTlsForBind }}
@@ -42,6 +55,12 @@ data:
     [modules]
     {{- range $k, $v := .Values.modules }}
     {{ $k }} = {{ $v }}
+    {{- end }}
+    {{- if .Values.modules.gateway }}
+
+    [gateway]
+    cache_ttl = {{ .Values.gateway.cacheTtl | quote }}
+    trusted_proxies = {{ .Values.gateway.trustedProxies | toJson }}
     {{- end }}
     {{- with .Values.acl.rules }}
 

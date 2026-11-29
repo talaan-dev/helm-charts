@@ -26,7 +26,7 @@ spec:
   ports:
     - { name: ldap, port: 3389, targetPort: ldap }
     - { name: http, port: 8080, targetPort: http }
-{{- if gt (int .Values.replicaCount) 1 }}
+{{- if and (gt (int .Values.replicaCount) 1) (not .Values.cluster.enabled) }}
 ---
 # The primary only: send writes here (replicas refer clients to it).
 apiVersion: v1

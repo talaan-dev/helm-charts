@@ -4,7 +4,15 @@ image:
   pullPolicy: IfNotPresent
 
 # Pod 0 is the primary; pods 1..n-1 are read replicas that follow it (needs an api-token in the secret).
+# With cluster.enabled, all pods are equal Raft members instead (3 or 5).
 replicaCount: 1
+
+# Raft cluster with automatic failover (image >= 0.3.0). Start it on a NEW release: members
+# start from empty data, and podManagementPolicy cannot change on an existing StatefulSet.
+cluster:
+  enabled: false
+  secretKey: cluster-secret   # key in existingSecret, at least 32 characters
+  snapshotEvery: 10000
 
 suffix: dc=example,dc=org
 # More naming contexts: another domain, or a child domain under `suffix`.
@@ -21,6 +29,13 @@ modules:
   metrics: true
   webhooks: true
   otlp: false
+  # /gateway/auth: forward-auth for Traefik, nginx, Envoy, Kong, ... (needs image >= 0.3.0)
+  gateway: false
+
+# Used when modules.gateway is true.
+gateway:
+  cacheTtl: 30s           # reuse a decision this long; 0s turns the cache off
+  trustedProxies: []      # CIDRs whose X-Forwarded-For names the client, e.g. ["10.42.0.0/16"]
 
 # OTLP/HTTP collector, used when modules.otlp is true.
 otlpEndpoint: http://otel-collector.observability:4318
