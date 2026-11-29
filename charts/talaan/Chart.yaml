@@ -2,7 +2,7 @@ apiVersion: v2
 name: talaan
 description: Lightweight LDAPv3 + SCIM directory with a full change history
 type: application
-version: 0.1.0
+version: 0.2.0
 appVersion: "0.1.0"
 home: https://github.com/talaan-dev/talaan
 sources: [https://github.com/talaan-dev/talaan]

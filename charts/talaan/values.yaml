@@ -41,6 +41,19 @@ service:
 serviceMonitor:
   enabled: false     # needs the Prometheus Operator CRDs
   interval: 30s
+  labels: {}         # e.g. release: kube-prometheus-stack, to match your Prometheus selector
+
+# Grafana dashboard as a ConfigMap, picked up by the Grafana sidecar (kube-prometheus-stack).
+grafanaDashboard:
+  enabled: false
+  labels:
+    grafana_dashboard: "1"
+  annotations: {}    # e.g. grafana_folder: Talaan
+
+# Alerting rules as a PrometheusRule (needs the Prometheus Operator CRDs).
+prometheusRule:
+  enabled: false
+  labels: {}         # e.g. release: kube-prometheus-stack
 
 resources:
   requests: { cpu: 10m, memory: 32Mi }

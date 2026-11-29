@@ -18,6 +18,21 @@ Main settings (see [values.yaml](charts/talaan/values.yaml)): `suffix`, `existin
 `modules.*` (api, scim, metrics, webhooks, otlp), `ldaps.enabled` + `ldaps.tlsSecret`,
 `webhooks`, `persistence.size`, `serviceMonitor.enabled`.
 
+## Monitoring
+
+With kube-prometheus-stack, one install gives you scraping, the Grafana dashboard and the alerts:
+
+```sh
+helm install talaan oci://ghcr.io/talaan-dev/charts/talaan \
+  --set serviceMonitor.enabled=true --set serviceMonitor.labels.release=<your kps release> \
+  --set prometheusRule.enabled=true --set prometheusRule.labels.release=<your kps release> \
+  --set grafanaDashboard.enabled=true
+```
+
+The dashboard and rules in `charts/talaan/files/` are copies of
+[talaan/deploy/monitoring](https://github.com/talaan-dev/talaan/tree/main/deploy/monitoring);
+change them there first.
+
 ## Releasing
 
 Bump `version` in `charts/<chart>/Chart.yaml`, then push a tag `<chart>-<version>`
