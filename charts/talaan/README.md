@@ -7,7 +7,7 @@ as of any past moment, see each entry's history, restore to any point in time.
 kubectl create secret generic talaan \
   --from-literal=admin-password='a-long-admin-passphrase' \
   --from-literal=api-token="$(openssl rand -hex 32)"
-helm install talaan oci://ghcr.io/talaan-dev/charts/talaan --set suffix=dc=example,dc=org
+helm install talaan oci://ghcr.io/talaan-dev/charts/talaan --set suffix='dc=example\,dc=org'
 ```
 
 * `replicaCount: 3` runs a primary and two read replicas.
