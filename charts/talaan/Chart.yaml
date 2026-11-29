@@ -3,7 +3,7 @@ name: talaan
 description: Lightweight LDAPv3 + SCIM directory with a full change history
 type: application
 version: 0.4.0
-appVersion: "0.3.0"
+appVersion: "0.3.1"
 home: https://github.com/talaan-dev/talaan
 sources: [https://github.com/talaan-dev/talaan]
 keywords: [ldap, scim, directory, identity]
@@ -21,10 +21,10 @@ annotations:
       url: https://github.com/talaan-dev/helm-charts
   artifacthub.io/images: |
     - name: talaan
-      image: ghcr.io/talaan-dev/talaan:0.3.0
+      image: ghcr.io/talaan-dev/talaan:0.3.1
   artifacthub.io/changes: |
     - kind: added
-      description: Talaan 0.3.0
+      description: Talaan 0.3.1
     - kind: added
       description: "cluster.enabled: a Raft cluster with automatic failover (3, 5 or 7 pods, PodDisruptionBudget)"
     - kind: added
