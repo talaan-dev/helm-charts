@@ -2,8 +2,8 @@ apiVersion: v2
 name: talaan
 description: Lightweight LDAPv3 + SCIM directory with a full change history
 type: application
-version: 0.3.1
-appVersion: "0.2.0"
+version: 0.4.0
+appVersion: "0.3.0"
 home: https://github.com/talaan-dev/talaan
 sources: [https://github.com/talaan-dev/talaan]
 keywords: [ldap, scim, directory, identity]
@@ -21,9 +21,13 @@ annotations:
       url: https://github.com/talaan-dev/helm-charts
   artifacthub.io/images: |
     - name: talaan
-      image: ghcr.io/talaan-dev/talaan:0.2.0
+      image: ghcr.io/talaan-dev/talaan:0.3.0
   artifacthub.io/changes: |
-    - kind: fixed
-      description: refuse a suffix that helm --set split at a comma (escape it as dc=example\,dc=org)
     - kind: added
-      description: Artifact Hub verified-publisher metadata
+      description: Talaan 0.3.0
+    - kind: added
+      description: "cluster.enabled: a Raft cluster with automatic failover (3, 5 or 7 pods, PodDisruptionBudget)"
+    - kind: added
+      description: "modules.gateway: forward auth for API gateways (off by default)"
+    - kind: fixed
+      description: read replicas (replicaCount > 1) did not start with image 0.2.0
