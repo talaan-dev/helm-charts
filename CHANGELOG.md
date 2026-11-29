@@ -4,7 +4,7 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/).
 
-## talaan-0.4.0 - 2026-11-30 (Talaan 0.3.2)
+## talaan-0.4.0 - 2026-11-30 (Talaan 0.3.3)
 
 ### Added
 - `modules.gateway` (default false) and `gateway.cacheTtl` / `gateway.trustedProxies`: Talaan as
