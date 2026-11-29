@@ -75,9 +75,9 @@ spec:
             {{- end }}
             - { name: http, containerPort: 8080 }
           livenessProbe:
-            httpGet: { path: /livez, port: http }
+            httpGet: { path: /livez, port: http{{ if .Values.https.tlsSecret }}, scheme: HTTPS{{ end }} }
           readinessProbe:
-            httpGet: { path: /readyz, port: http }
+            httpGet: { path: /readyz, port: http{{ if .Values.https.tlsSecret }}, scheme: HTTPS{{ end }} }
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
@@ -90,6 +90,9 @@ spec:
             {{- if .Values.ldaps.enabled }}
             - { name: tls, mountPath: /etc/talaan/tls, readOnly: true }
             {{- end }}
+            {{- if .Values.https.tlsSecret }}
+            - { name: http-tls, mountPath: /etc/talaan/http-tls, readOnly: true }
+            {{- end }}
       volumes:
         - name: config
           configMap: { name: {{ include "talaan.fullname" . }} }
@@ -98,6 +101,10 @@ spec:
         {{- if .Values.ldaps.enabled }}
         - name: tls
           secret: { secretName: {{ required "ldaps.tlsSecret is required when ldaps.enabled" .Values.ldaps.tlsSecret }}, defaultMode: 0400 }
+        {{- end }}
+        {{- if .Values.https.tlsSecret }}
+        - name: http-tls
+          secret: { secretName: {{ .Values.https.tlsSecret }}, defaultMode: 0400 }
         {{- end }}
       {{- with .Values.nodeSelector }}
       nodeSelector: {{- toYaml . | nindent 8 }}

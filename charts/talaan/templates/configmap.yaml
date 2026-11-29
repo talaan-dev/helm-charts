@@ -22,6 +22,31 @@ data:
 
     [http]
     listen = "0.0.0.0:8080"
+    {{- if .Values.https.tlsSecret }}
+    tls_cert = "/etc/talaan/http-tls/tls.crt"
+    tls_key = "/etc/talaan/http-tls/tls.key"
+    {{- end }}
+    {{- if .Values.modules.web }}
+
+    [web]
+    {{- with .Values.web.sessionSecretKey }}
+    session_secret_file = "/etc/talaan/secret/{{ . }}"
+    {{- end }}
+    {{- if not (kindIs "invalid" .Values.web.secureCookie) }}
+    secure_cookie = {{ .Values.web.secureCookie }}
+    {{- end }}
+    {{- end }}
+    {{- if .Values.modules.mcp }}
+
+    [mcp]
+    allow_writes = {{ .Values.mcp.allowWrites }}
+    {{- end }}
+    {{- if .Values.proxy.trusted }}
+
+    [proxy]
+    trusted = {{ .Values.proxy.trusted | toJson }}
+    header_timeout = {{ .Values.proxy.headerTimeout | quote }}
+    {{- end }}
     {{- if .Values.cluster.enabled }}
     {{- $fn := include "talaan.fullname" . }}
 

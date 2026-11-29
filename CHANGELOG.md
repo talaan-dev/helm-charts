@@ -4,6 +4,15 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/).
 
+## talaan-0.5.0 - unreleased (Talaan 0.4.0)
+
+### Added
+- `modules.web` and `modules.mcp` (off), `web.sessionSecretKey` / `web.secureCookie`, `mcp.allowWrites`.
+- `https.tlsSecret`: HTTPS on the HTTP port from a kubernetes.io/tls Secret (e.g. cert-manager); the probes
+  switch to HTTPS.
+- `proxy.trusted` / `proxy.headerTimeout`: PROXY protocol from TCP load balancers.
+- `service.loadBalancerIP` and `service.annotations` (e.g. a LAN-only MetalLB address).
+
 ## talaan-0.4.0 - 2026-11-30 (Talaan 0.3.3)
 
 ### Added

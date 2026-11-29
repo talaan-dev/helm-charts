@@ -34,6 +34,33 @@ modules:
   otlp: false
   # /gateway/auth: forward-auth for Traefik, nginx, Envoy, Kong, ... (needs image >= 0.3.0)
   gateway: false
+  # /ui: the web UI (browse, search, history, time travel, edit, unlock). Image >= 0.4.0.
+  web: false
+  # /mcp: MCP server for AI assistants, read-only unless mcp.allowWrites. Image >= 0.4.0.
+  mcp: false
+
+# Used when modules.web is true.
+web:
+  # Key in existingSecret that signs session cookies (48+ random bytes). Set it so sessions
+  # survive restarts and work on every pod; unset = a random key per pod.
+  sessionSecretKey: ""
+  # Secure cookies; unset = on when https.tlsSecret is set.
+  secureCookie: null
+
+# Used when modules.mcp is true.
+mcp:
+  allowWrites: false
+
+# HTTPS on the HTTP port (web UI, API, SCIM, metrics), from a kubernetes.io/tls Secret, e.g. a
+# cert-manager Certificate. The probes switch to HTTPS too. Image >= 0.4.0.
+https:
+  tlsSecret: ""
+
+# PROXY protocol from TCP load balancers in front of Talaan (CIDRs). Every connection from
+# these addresses MUST carry the header. Image >= 0.4.0.
+proxy:
+  trusted: []
+  headerTimeout: 5s
 
 # Used when modules.gateway is true.
 gateway:
@@ -80,6 +107,9 @@ persistence:
 
 service:
   type: ClusterIP
+  # For type LoadBalancer, e.g. a MetalLB address on the LAN.
+  loadBalancerIP: ""
+  annotations: {}
   ldapPort: 389
   ldapsPort: 636
   httpPort: 8080
