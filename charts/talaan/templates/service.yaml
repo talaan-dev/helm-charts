@@ -3,14 +3,8 @@ kind: Service
 metadata:
   name: {{ include "talaan.fullname" . }}
   labels: {{- include "talaan.labels" . | nindent 4 }}
-  {{- with .Values.service.annotations }}
-  annotations: {{- toYaml . | nindent 4 }}
-  {{- end }}
 spec:
   type: {{ .Values.service.type }}
-  {{- with .Values.service.loadBalancerIP }}
-  loadBalancerIP: {{ . }}
-  {{- end }}
   selector: {{- include "talaan.selector" . | nindent 4 }}
   ports:
     - { name: ldap, port: {{ .Values.service.ldapPort }}, targetPort: ldap }
@@ -51,4 +45,34 @@ spec:
     - { name: ldaps, port: {{ .Values.service.ldapsPort }}, targetPort: ldaps }
     {{- end }}
     - { name: http, port: {{ .Values.service.httpPort }}, targetPort: http }
+{{- end }}
+{{- if .Values.lanService.enabled }}
+---
+# For clients outside the cluster: only the listed ports.
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "talaan.fullname" . }}-lan
+  labels: {{- include "talaan.labels" . | nindent 4 }}
+  {{- with .Values.lanService.annotations }}
+  annotations: {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  type: {{ .Values.lanService.type }}
+  {{- if ne .Values.lanService.type "ClusterIP" }}
+  externalTrafficPolicy: {{ .Values.lanService.externalTrafficPolicy }}
+  {{- end }}
+  selector: {{- include "talaan.selector" . | nindent 4 }}
+  ports:
+    {{- range .Values.lanService.ports }}
+    {{- if eq . "ldap" }}
+    - { name: ldap, port: {{ $.Values.service.ldapPort }}, targetPort: ldap }
+    {{- else if eq . "ldaps" }}
+    - { name: ldaps, port: {{ $.Values.service.ldapsPort }}, targetPort: ldaps }
+    {{- else if eq . "http" }}
+    - { name: http, port: {{ if $.Values.https.tlsSecret }}443{{ else }}{{ $.Values.service.httpPort }}{{ end }}, targetPort: http }
+    {{- else }}
+    {{- fail (printf "lanService.ports: %q is not ldap, ldaps or http" .) }}
+    {{- end }}
+    {{- end }}
 {{- end }}

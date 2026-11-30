@@ -12,6 +12,9 @@ and a stray top-level key `dc` appears. Refuse to install a wrong suffix silentl
 {{- $n := int $.Values.replicaCount }}
 {{- if or (lt $n 3) (eq (mod $n 2) 0) }}{{ fail (printf "cluster.enabled needs an odd replicaCount of 3 or more (got %d): an odd number keeps a majority after a loss" $n) }}{{ end }}
 {{- end }}
+{{- if and $.Values.cluster.enabled $.Values.https.tlsSecret }}
+{{- fail "https.tlsSecret cannot be combined with cluster.enabled yet: members talk to each other on the HTTP port, which would then speak only TLS (planned: Raft on its own internal port). Terminate HTTPS at an ingress, or run a single server." }}
+{{- end }}
 {{- range $s := $.Values.additionalSuffixes }}
 {{- if not (contains "=" $s) }}{{ fail (printf "additionalSuffixes entry %q is not a DN" $s) }}{{ end }}
 {{- end }}

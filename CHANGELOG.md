@@ -11,7 +11,13 @@ All notable changes to this project are documented here. The format follows
 - `https.tlsSecret`: HTTPS on the HTTP port from a kubernetes.io/tls Secret (e.g. cert-manager); the probes
   switch to HTTPS.
 - `proxy.trusted` / `proxy.headerTimeout`: PROXY protocol from TCP load balancers.
-- `service.loadBalancerIP` and `service.annotations` (e.g. a LAN-only MetalLB address).
+- `lanService`: a second Service for clients outside Kubernetes (e.g. a LAN-only MetalLB address) with only the
+  listed ports (`ldap`, `ldaps`, `http`; HTTP on 443 when HTTPS is on) and `externalTrafficPolicy: Local`, so the
+  real client address reaches per-IP lockout. The HTTP port's /raft, /metrics and API stay off the LAN unless
+  `http` is listed.
+- `cluster.ordinalIds`: a pod that replaces a member which lost its data gets a new id.
+- `https.tlsSecret` is refused together with `cluster.enabled` (members talk on the HTTP port); planned: Raft on its
+  own internal port. Found in review by Carl.
 
 ## talaan-0.4.0 - 2026-11-30 (Talaan 0.3.3)
 
