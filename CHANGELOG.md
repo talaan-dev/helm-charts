@@ -47,8 +47,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 - Settings new in 0.6.1 have template defaults, so `helm upgrade --reuse-values` from an older chart (whose values
-  lack them) still renders the server's defaults; CI checks it (`ci/reuse-values-check.sh`). The memory limit,
-  though, stays at the old 128Mi with `--reuse-values`: upgrade with `-f values.yaml` instead.
+  lack them) still renders the server's defaults; CI checks it (`ci/reuse-values-check.sh`). The changed defaults,
+  though, don't apply with `--reuse-values` (the memory limit stays 128Mi, the NetworkPolicy stays off for a
+  cluster, `requireTlsForBind` stays false): upgrade with `-f values.yaml` instead.
 - CI: every rendered config is checked by the release binary of the chart's server version (`ci/config-check.sh`,
   nine value combinations); a chart tag fails if that version isn't released, so the chart can't get ahead of it
   (Patrick, Kyle).
