@@ -33,6 +33,9 @@ All notable changes to this project are documented here. The format follows
   SSSD) in `limits.exempt`. Talaan 0.6.0 turns them on by default.
 
 ### Added
+- `image.digest` (`sha256:…`): pins the image as `repository:tag@digest`, while `image.tag` stays the version the
+  chart reads to turn on each release's options. A tag that holds a digest (`0.5.1@sha256:…`) is refused, because
+  it made the chart treat the image as older and drop those options (Mia).
 - Alerts `TalaanPasswordCheckBusy` (password checks turned away for 5 min because the gate was full: LDAP 51 / HTTP
   429), `TalaanPasswordCheckTimeouts` (checks timing out in the queue for 10 min) and `TalaanForwardedWritesFailing`
   (a member cannot reach the Raft leader for forwarded writes for 5 min), in deploy/monitoring and the chart's

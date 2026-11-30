@@ -48,6 +48,12 @@ and a stray top-level key `dc` appears. Refuse to install a wrong suffix silentl
 {{- if and $.Values.modules.web (gt (int $.Values.replicaCount) 1) (not $.Values.web.sessionSecretKey) }}
 {{- fail "modules.web with replicaCount > 1 needs web.sessionSecretKey (a key in existingSecret with at least 32 random characters, e.g. openssl rand -base64 48): without it each pod signs logins with its own key, and web sessions break when a request reaches another pod" }}
 {{- end }}
+{{- if contains "@" (toString $.Values.image.tag) }}
+{{- fail (printf "image.tag %q holds a digest: set image.tag to the version (e.g. 0.5.1) and image.digest to the sha256:… part, so the chart can tell which options the image supports" $.Values.image.tag) }}
+{{- end }}
+{{- with $.Values.image.digest }}
+{{- if not (regexMatch "^sha256:[0-9a-f]{64}$" .) }}{{ fail (printf "image.digest %q: give sha256: and 64 hex characters" .) }}{{ end }}
+{{- end }}
 {{- range $s := $.Values.additionalSuffixes }}
 {{- if not (contains "=" $s) }}{{ fail (printf "additionalSuffixes entry %q is not a DN" $s) }}{{ end }}
 {{- end }}

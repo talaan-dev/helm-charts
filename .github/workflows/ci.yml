@@ -78,6 +78,12 @@ jobs:
           helm template t $c --set serviceMonitor.enabled=true --set https.tlsSecret=tls --set serviceMonitor.tlsConfig.serverName=talaan | grep -q 'serverName: talaan'
           helm template t $c --set image.tag=0.5.1 | grep -q 'max_search_entries = 0'
           bash ci/reuse-values-check.sh
+          # image.digest pins the image while image.tag still drives the version gates
+          d=sha256:$(printf '%064d' 7)
+          helm template t $c --set image.tag=0.5.1 --set image.digest=$d | grep -q "talaan:0.5.1@$d"
+          helm template t $c $cl $sec --set image.tag=0.5.1 --set image.digest=$d | grep -q 'max_message_mib = 64'
+          refuse "holds a digest" --set image.tag=0.5.1@$d
+          refuse "64 hex characters" --set image.digest=sha256:abc
           refuse "needs web.sessionSecretKey" $cl $sec --set modules.web=true
           r $cl $sec --set modules.web=true --set web.sessionSecretKey=web
           refuse "needs Raft on its own port" $cl --set https.tlsSecret=tls
