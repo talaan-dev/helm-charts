@@ -148,10 +148,11 @@ limits:
   maxConnections: 4096
   maxConnectionsPerIp: 0
   # Image >= 0.5.1. Searches by anyone but the admin and `exempt` (0 = unlimited): the entries up
-  # to the limit, then sizeLimitExceeded / timeLimitExceeded.
-  maxSearchEntries: 5000
-  maxPagedEntries: 50000
-  searchTimeLimitMs: 10000
+  # to the limit, then sizeLimitExceeded / timeLimitExceeded. Off by default in chart 0.6.x
+  # (image 0.6.0 turns them on). Recommended: 5000, 50000, 10000, with sync accounts in exempt.
+  maxSearchEntries: 0
+  maxPagedEntries: 0
+  searchTimeLimitMs: 0
   # DNs and groups the search limits don't apply to (sync accounts: Keycloak, Authentik, SSSD).
   # Limits only, access rules still apply; keep an exempt group admin-managed.
   exempt: []
@@ -207,6 +208,13 @@ serviceMonitor:
   enabled: false     # needs the Prometheus Operator CRDs
   interval: 30s
   labels: {}         # e.g. release: kube-prometheus-stack, to match your Prometheus selector
+  # http or https; empty = https when https.tlsSecret is set (the metrics port serves HTTPS then).
+  scheme: ""
+  # Passed as the endpoint's tlsConfig, e.g. to trust the server's CA:
+  #   tlsConfig:
+  #     ca: { configMap: { name: talaan-ca, key: ca.crt } }
+  #     serverName: talaan.talaan.svc
+  tlsConfig: {}
 
 # Grafana dashboard as a ConfigMap, picked up by the Grafana sidecar (kube-prometheus-stack).
 grafanaDashboard:

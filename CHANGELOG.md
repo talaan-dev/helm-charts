@@ -26,10 +26,10 @@ All notable changes to this project are documented here. The format follows
 - **Memory limit 256Mi** (was 128Mi): about 35 MiB at rest, plus 19 MiB per concurrent password check, plus in a
   cluster about 3x a snapshot while a member installs one. 256Mi fits an event log of up to about 50 MiB; give
   members 512Mi once it nears 64 MiB (`cluster.maxMessageMib`).
-- **Search limits (image >= 0.5.1):** searches by anyone but the admin return at most `limits.maxSearchEntries`
-  (5000; paged: `limits.maxPagedEntries`, 50000; `limits.searchTimeLimitMs`, 10000), then sizeLimitExceeded /
-  timeLimitExceeded. Put sync accounts (Keycloak, Authentik, SSSD) in `limits.exempt`, or raise the limits (0 =
-  unlimited).
+- **Search limits (image >= 0.5.1), off by default:** set `limits.maxSearchEntries` (recommended 5000),
+  `limits.maxPagedEntries` (50000) and `limits.searchTimeLimitMs` (10000) to bound searches by anyone but the admin
+  (the entries up to the limit, then sizeLimitExceeded / timeLimitExceeded), with sync accounts (Keycloak, Authentik,
+  SSSD) in `limits.exempt`. Talaan 0.6.0 turns them on by default.
 
 ### Added
 - `limits.maxSearchEntries`, `maxPagedEntries`, `searchTimeLimitMs`, `exempt`, `maxConcurrentHashes`, `hashWaitMs`
@@ -39,6 +39,8 @@ All notable changes to this project are documented here. The format follows
   >= 0.5.1 it is passed on as `legacy_raft_on_http_port = true`, which silences the server's warning.
 
 ### Changed
+- `serviceMonitor.scheme` (default: https when `https.tlsSecret` is set, else http) and `serviceMonitor.tlsConfig`:
+  a server that serves HTTPS can be scraped (before, the ServiceMonitor always used http).
 - `networkPolicy.enabled` defaults to `null`: on for a cluster (Raft port closed to anything but the release's own
   pods), off for a single server. `true` keeps the strict policy (HTTP only from the release and `httpFrom`),
   `false` turns it off. Ingress only.
