@@ -230,8 +230,8 @@ prometheusRule:
 
 # Memory: about 35 MiB at rest, plus 19 MiB per password check running at once (Argon2id;
 # limits.maxConcurrentHashes, at most 4 by default), plus in a cluster about 3x a snapshot while a
-# member installs one (the whole event log; up to cluster.maxMessageMib). 256Mi fits a log of up to
-# about 50 MiB; give members 512Mi once the log nears 64 MiB.
+# member installs one (the whole event log; up to cluster.maxMessageMib). With 4 checks at once,
+# 256Mi fits a log of up to about 40 MiB; give members 512Mi once the log nears 64 MiB.
 resources:
   requests: { cpu: 10m, memory: 32Mi }
   limits: { memory: 256Mi }

@@ -24,8 +24,8 @@ All notable changes to this project are documented here. The format follows
   LDAP fail after the upgrade until they use StartTLS or LDAPS. To keep the old behaviour: pin
   `security.requireTlsForBind=false`. HTTPS alone (`https.tlsSecret`) leaves it off.
 - **Memory limit 256Mi** (was 128Mi): about 35 MiB at rest, plus 19 MiB per concurrent password check, plus in a
-  cluster about 3x a snapshot while a member installs one. 256Mi fits an event log of up to about 50 MiB; give
-  members 512Mi once it nears 64 MiB (`cluster.maxMessageMib`).
+  cluster about 3x a snapshot while a member installs one. With 4 checks at once, 256Mi fits an event log of up to
+  about 40 MiB; give members 512Mi once it nears 64 MiB (`cluster.maxMessageMib`).
 - **Search limits (image >= 0.5.1), off by default:** set `limits.maxSearchEntries` (recommended 5000),
   `limits.maxPagedEntries` (50000) and `limits.searchTimeLimitMs` (10000) to bound searches by anyone but the admin
   (the entries up to the limit, then sizeLimitExceeded / timeLimitExceeded), with sync accounts (Keycloak, Authentik,
