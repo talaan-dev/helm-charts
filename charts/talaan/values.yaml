@@ -18,6 +18,9 @@ cluster:
   snapshotEvery: 10000
   # Pod ordinal -> member id, for a pod that replaces a member which lost its data: it must
   # come back under a NEW id, e.g. {"0": 7}. See the docs: "A member lost its data".
+  # Only for replacing a member of a RUNNING cluster: a mapped pod joins (`talaan cluster add`).
+  # With image >= 0.4.2 the mapping lives in its own ConfigMap, so changing it restarts no pod:
+  # delete the replaced pod by hand. Older images get it in the config (every pod restarts).
   ordinalIds: {}
 
 suffix: dc=example,dc=org
