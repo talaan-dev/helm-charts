@@ -38,6 +38,10 @@ spec:
           env:
             - name: HOSTNAME
               valueFrom: { fieldRef: { fieldPath: metadata.name } }
+            {{- if and .Values.cluster.enabled .Values.cluster.seedFrom (include "talaan.v05" .) }}
+            # Only the founder of a cluster with no Raft state seeds from it; ignored elsewhere.
+            - { name: TALAAN_SEED_FROM, value: {{ .Values.cluster.seedFrom | quote }} }
+            {{- end }}
             - name: TALAAN_API_TOKEN
               valueFrom:
                 secretKeyRef: { name: {{ .Values.existingSecret }}, key: api-token, optional: {{ not .Values.cluster.enabled }} }

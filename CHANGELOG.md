@@ -15,6 +15,8 @@ All notable changes to this project are documented here. The format follows
 - `cluster.moveRaftPort`: moves a running cluster. Raft is served on both ports, the NOTES print one
   `talaan cluster move` per member, then upgrade again with false (one leader election).
 - `cluster.insecureRaft`: Raft on `raftPort` without TLS, for local tests only.
+- `cluster.seedFrom` (image >= 0.5.0): a new cluster's member 1 starts from a copy of an existing server's data
+  (`TALAAN_SEED_FROM`), e.g. after compacting it; ignored once the cluster exists.
 - `cluster.forwardWrites` (default true, image >= 0.5.0): writes work on any member, so LAN clients through
   `lanService` can write too; NOTES say so.
 

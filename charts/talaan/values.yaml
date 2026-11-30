@@ -34,6 +34,10 @@ cluster:
   insecureRaft: false
   # Image >= 0.5.0: a write that reaches a follower is sent to the leader (false: a referral or 503).
   forwardWrites: true
+  # Image >= 0.5.0, NEW cluster only: member 1 starts from this copy of an existing server's
+  # talaan.redb (history included), e.g. /var/lib/talaan/seed/talaan.redb on talaan-0's volume.
+  # Ignored once the cluster exists. See the docs: "Start a cluster from an existing server".
+  seedFrom: ""
   # Moving a running 0.4 cluster to raftPort: true serves Raft on both ports; then run the
   # `talaan cluster move` commands from the NOTES, then upgrade again with false.
   moveRaftPort: false
