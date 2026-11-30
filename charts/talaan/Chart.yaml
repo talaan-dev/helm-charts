@@ -1,17 +1,18 @@
 apiVersion: v2
 name: talaan
-description: Lightweight LDAPv3 + SCIM directory with a full change history
+description: "An LDAPv3 + SCIM 2.0 directory server that remembers every change: time-travel search, per-entry history, point-in-time restore"
 type: application
-version: 0.6.0
-appVersion: "0.5.0"
-home: https://github.com/talaan-dev/talaan
+version: 0.6.1
+appVersion: "0.5.1"
+home: https://talaan-dev.github.io/
 sources: [https://github.com/talaan-dev/talaan]
-keywords: [ldap, scim, directory, identity]
+keywords: [ldap, scim, directory, identity, directory-server, time-travel, rust]
 icon: https://raw.githubusercontent.com/talaan-dev/docs/main/src/talaan.svg
 annotations:
   artifacthub.io/license: Apache-2.0
   artifacthub.io/category: security
   artifacthub.io/prerelease: "false"
+  artifacthub.io/containsSecurityUpdates: "true"
   artifacthub.io/links: |
     - name: Documentation
       url: https://talaan-dev.github.io/docs/
@@ -21,15 +22,19 @@ annotations:
       url: https://github.com/talaan-dev/helm-charts
   artifacthub.io/images: |
     - name: talaan
-      image: ghcr.io/talaan-dev/talaan:0.5.0
+      image: ghcr.io/talaan-dev/talaan:0.5.1
   artifacthub.io/changes: |
-    - kind: added
-      description: "Talaan 0.5.0: writes work on any cluster member (cluster.forwardWrites)"
-    - kind: added
-      description: "cluster.raftPort: Raft on its own TLS port (cluster.raftTlsSecret, raftCaKey), so https.tlsSecret works in a cluster; cluster.moveRaftPort moves a running cluster"
-    - kind: added
-      description: "cluster.seedFrom: start a new cluster from an existing server's data"
     - kind: security
-      description: "Raft between members is encrypted; plain Raft only with cluster.insecureRaft"
+      description: "Talaan 0.5.1 by default: a security release (session key, own-password rule, search limits, bounded password checks, late cluster members)"
+    - kind: security
+      description: "A cluster needs cluster.raftPort (Raft over TLS); the plain-HTTP 0.4 layout renders only with cluster.legacyRaftOnHttpPort"
+    - kind: security
+      description: "NetworkPolicy on by default for clusters: the Raft port is closed to anything outside the release"
     - kind: changed
-      description: "The Raft port is not on the ClusterIP Service"
+      description: "security.requireTlsForBind is on by default when ldaps.enabled (pin false while clients still bind without TLS)"
+    - kind: changed
+      description: "modules.web with replicaCount > 1 needs web.sessionSecretKey; the memory limit is 256Mi"
+    - kind: added
+      description: "limits.* (search limits, off by default; password-check gate), cluster.maxMessageMib, image.digest"
+    - kind: added
+      description: "serviceMonitor.scheme and serviceMonitor.tlsConfig, to scrape a server that serves HTTPS"
