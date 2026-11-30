@@ -40,6 +40,9 @@ All notable changes to this project are documented here. The format follows
   >= 0.5.1 it is passed on as `legacy_raft_on_http_port = true`, which silences the server's warning; the traffic stays unencrypted.
 
 ### Changed
+- CI: every rendered config is checked by the release binary of the chart's server version (`ci/config-check.sh`,
+  nine value combinations); a chart tag fails if that version isn't released, so the chart can't get ahead of it
+  (Patrick, Kyle).
 - `serviceMonitor.scheme` (default: https when `https.tlsSecret` is set, else http) and `serviceMonitor.tlsConfig`:
   a server that serves HTTPS can be scraped (before, the ServiceMonitor always used http).
 - `networkPolicy.enabled` defaults to `null`: on for a cluster (Raft port closed to anything but the release's own
