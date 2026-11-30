@@ -37,7 +37,7 @@ All notable changes to this project are documented here. The format follows
   and `cluster.maxMessageMib` (64), passed to the server for image >= 0.5.1.
 - `cluster.legacyRaftOnHttpPort` (default `false`): keeps the 0.4 layout, only to upgrade a release that already
   runs it. It can't be combined with `cluster.raftPort` (use `cluster.moveRaftPort` while moving). With image
-  >= 0.5.1 it is passed on as `legacy_raft_on_http_port = true`, which silences the server's warning.
+  >= 0.5.1 it is passed on as `legacy_raft_on_http_port = true`, which silences the server's warning; the traffic stays unencrypted.
 
 ### Changed
 - `serviceMonitor.scheme` (default: https when `https.tlsSecret` is set, else http) and `serviceMonitor.tlsConfig`:
