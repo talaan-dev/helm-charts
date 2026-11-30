@@ -18,4 +18,7 @@ r=$(helm template t "$c" -f "$w/old.yaml" $cl --set image.tag=0.5.1)
 for want in "max_message_mib = 64" "hash_wait_ms = 2000" "max_search_entries = 0" "max_concurrent_hashes = 0" 'exempt = []'; do
   grep -qF "$want" <<<"$r" || { echo "reuse-values render lacks: $want"; exit 1; }
 done
+# ... and an explicit 0 stays 0 (only a missing key takes the default).
+grep -qF "hash_wait_ms = 0" <<<"$(helm template t "$c" --set image.tag=0.5.1 --set limits.hashWaitMs=0)" \
+  || { echo "an explicit hashWaitMs: 0 was replaced"; exit 1; }
 echo "reuse-values render keeps the server defaults"

@@ -77,7 +77,7 @@ data:
     {{- end }}
     {{- end }}
     {{- if include "talaan.v051" $ }}
-    max_message_mib = {{ int ($.Values.cluster.maxMessageMib | default 64) }}
+    max_message_mib = {{ if kindIs "invalid" $.Values.cluster.maxMessageMib }}64{{ else }}{{ int $.Values.cluster.maxMessageMib }}{{ end }}
     {{- end }}
     {{- if and $.Values.cluster.legacyRaftOnHttpPort (include "talaan.v051" $) }}
     legacy_raft_on_http_port = true
@@ -111,12 +111,12 @@ data:
     max_connections = {{ .Values.limits.maxConnections }}
     max_connections_per_ip = {{ .Values.limits.maxConnectionsPerIp }}
     {{- if include "talaan.v051" . }}
-    max_search_entries = {{ int (.Values.limits.maxSearchEntries | default 0) }}
-    max_paged_entries = {{ int (.Values.limits.maxPagedEntries | default 0) }}
-    search_time_limit_ms = {{ int (.Values.limits.searchTimeLimitMs | default 0) }}
+    max_search_entries = {{ if kindIs "invalid" .Values.limits.maxSearchEntries }}0{{ else }}{{ int .Values.limits.maxSearchEntries }}{{ end }}
+    max_paged_entries = {{ if kindIs "invalid" .Values.limits.maxPagedEntries }}0{{ else }}{{ int .Values.limits.maxPagedEntries }}{{ end }}
+    search_time_limit_ms = {{ if kindIs "invalid" .Values.limits.searchTimeLimitMs }}0{{ else }}{{ int .Values.limits.searchTimeLimitMs }}{{ end }}
     exempt = {{ .Values.limits.exempt | default list | toJson }}
-    max_concurrent_hashes = {{ int (.Values.limits.maxConcurrentHashes | default 0) }}
-    hash_wait_ms = {{ int (.Values.limits.hashWaitMs | default 2000) }}
+    max_concurrent_hashes = {{ if kindIs "invalid" .Values.limits.maxConcurrentHashes }}0{{ else }}{{ int .Values.limits.maxConcurrentHashes }}{{ end }}
+    hash_wait_ms = {{ if kindIs "invalid" .Values.limits.hashWaitMs }}2000{{ else }}{{ int .Values.limits.hashWaitMs }}{{ end }}
     {{- end }}
 
     [schema]
