@@ -11,6 +11,7 @@ v = yaml.safe_load(sys.stdin)
 for k in ("maxSearchEntries", "maxPagedEntries", "searchTimeLimitMs", "exempt", "maxConcurrentHashes", "hashWaitMs"):
     v["limits"].pop(k, None)
 v["cluster"].pop("maxMessageMib", None)
+v["acl"].pop("adminOnlyAccountState", None)
 yaml.safe_dump(v, sys.stdout)' > "$w/old.yaml"
 cl="--set cluster.enabled=true --set replicaCount=3 --set cluster.raftPort=7946 --set cluster.raftTlsSecret=rt"
 # shellcheck disable=SC2086
@@ -18,6 +19,9 @@ r=$(helm template t "$c" -f "$w/old.yaml" $cl --set image.tag=0.5.1)
 for want in "max_message_mib = 64" "hash_wait_ms = 2000" "max_search_entries = 0" "max_concurrent_hashes = 0" 'exempt = []'; do
   grep -qF "$want" <<<"$r" || { echo "reuse-values render lacks: $want"; exit 1; }
 done
+# chart 0.6.1 values lack acl.adminOnlyAccountState: 0.5.2 keeps 0.5.1's behaviour.
+grep -qF "admin_only_account_state = false" <<<"$(helm template t "$c" -f "$w/old.yaml" $cl --set image.tag=0.5.2)" \
+  || { echo "reuse-values render lacks admin_only_account_state = false"; exit 1; }
 # ... and an explicit 0 stays 0 (only a missing key takes the default).
 grep -qF "hash_wait_ms = 0" <<<"$(helm template t "$c" --set image.tag=0.5.1 --set limits.hashWaitMs=0)" \
   || { echo "an explicit hashWaitMs: 0 was replaced"; exit 1; }

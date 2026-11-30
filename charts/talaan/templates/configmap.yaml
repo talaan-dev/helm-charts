@@ -127,6 +127,10 @@ data:
 
     [access]
     keep_default_rules = {{ .Values.acl.keepDefaultRules }}
+    {{- if include "talaan.v052" . }}
+    {{- /* null under --reuse-values from an older chart: false, as in 0.5.1 */}}
+    admin_only_account_state = {{ if .Values.acl.adminOnlyAccountState }}true{{ else }}false{{ end }}
+    {{- end }}
 
     [modules]
     {{- range $k, $v := .Values.modules }}

@@ -91,6 +91,11 @@ jobs:
           refuse "needs image >= 0.5.0" $cl --set image.tag=0.4.4 --set cluster.raftPort=7946 --set https.tlsSecret=tls
           refuse "insecureRaft is for cluster.raftPort" $cl $leg --set cluster.insecureRaft=true
           refuse "odd replicaCount" --set cluster.enabled=true --set replicaCount=4
+          # [access] admin_only_account_state: rendered from image 0.5.2 (false unless set), refused before it
+          helm template t $c --set image.tag=0.5.2 | grep -q 'admin_only_account_state = false'
+          helm template t $c --set image.tag=0.5.2 --set acl.adminOnlyAccountState=true | grep -q 'admin_only_account_state = true'
+          ! helm template t $c --set image.tag=0.5.1 | grep -q admin_only_account_state || { echo "0.5.1 must not get admin_only_account_state"; exit 1; }
+          refuse "needs image >= 0.5.2" --set image.tag=0.5.1 --set acl.adminOnlyAccountState=true
           refuse "moved to lanService" --set service.type=LoadBalancer
           refuse "ldaps.enabled is false" --set lanService.enabled=true --set 'lanService.ports={ldaps}'
 

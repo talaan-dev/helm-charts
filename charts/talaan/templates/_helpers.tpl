@@ -13,6 +13,11 @@ version (e.g. a digest or "latest") is taken as older, which is always safe. */}
 {{- $v := .Values.image.tag | default .Chart.AppVersion | toString | trimPrefix "v" -}}
 {{- if and (regexMatch "^[0-9]+\\.[0-9]+\\.[0-9]+$" $v) (semverCompare ">=0.5.0" $v) }}true{{ end -}}
 {{- end -}}
+{{/* "true" when the image knows Talaan 0.5.2's options ([access] admin_only_account_state). */}}
+{{- define "talaan.v052" -}}
+{{- $v := .Values.image.tag | default .Chart.AppVersion | toString | trimPrefix "v" -}}
+{{- if and (regexMatch "^[0-9]+\\.[0-9]+\\.[0-9]+$" $v) (semverCompare ">=0.5.2" $v) }}true{{ end -}}
+{{- end -}}
 {{/* "true" when the image knows Talaan 0.5.1's options (legacy_raft_on_http_port). */}}
 {{- define "talaan.v051" -}}
 {{- $v := .Values.image.tag | default .Chart.AppVersion | toString | trimPrefix "v" -}}
