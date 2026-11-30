@@ -26,9 +26,10 @@ cluster, where it only closes the Raft port to anything but the release's own po
 {{- define "talaan.netpolAuto" -}}
 {{- if and (kindIs "invalid" .Values.networkPolicy.enabled) .Values.cluster.enabled }}true{{ end -}}
 {{- end -}}
-{{/* require_tls_for_bind: null (the default) = on when this server has a TLS certificate. */}}
+{{/* require_tls_for_bind: null (the default) = on when LDAP has a certificate (ldaps.enabled,
+which also gives StartTLS). https.tlsSecret alone does not: LDAP would have no way to do TLS. */}}
 {{- define "talaan.requireTlsForBind" -}}
-{{- if kindIs "invalid" .Values.security.requireTlsForBind }}{{ or .Values.ldaps.enabled (not (empty .Values.https.tlsSecret)) }}{{ else }}{{ .Values.security.requireTlsForBind }}{{ end -}}
+{{- if kindIs "invalid" .Values.security.requireTlsForBind }}{{ .Values.ldaps.enabled }}{{ else }}{{ .Values.security.requireTlsForBind }}{{ end -}}
 {{- end -}}
 {{- define "talaan.raftPort" -}}
 {{- if .Values.cluster.raftPort }}{{ int .Values.cluster.raftPort }}{{ else }}8080{{ end -}}

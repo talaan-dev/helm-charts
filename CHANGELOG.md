@@ -24,9 +24,11 @@ All notable changes to this project are documented here. The format follows
 ### Changed (defaults)
 - `networkPolicy.enabled` is `null`: **on for a cluster**, closing the Raft port to anything but the release's own
   pods (HTTP and LDAP stay open until `httpFrom` / `ldapFrom` are set); off for a single server. `true` keeps the
-  strict policy (HTTP only from the release and `httpFrom`), `false` turns it off. Ingress only.
-- `security.requireTlsForBind` is `null`: **on when the server has a certificate** (`ldaps.enabled` or
-  `https.tlsSecret`). Pin `false` if some LDAP clients still bind without StartTLS/LDAPS.
+  strict policy (HTTP only from the release and `httpFrom`), `false` turns it off. Ingress only. A release that
+  already sets `networkPolicy.enabled: false` keeps it off.
+- `security.requireTlsForBind` is `null`: **on when `ldaps.enabled`** (LDAP then has a certificate, for LDAPS and
+  StartTLS). `https.tlsSecret` alone leaves it off. Pin `false` if some LDAP clients still bind without
+  StartTLS/LDAPS.
 - Memory limit 256Mi (was 128Mi): about 35 MiB at rest plus 19 MiB per concurrent password check.
 
 ## talaan-0.6.0 - 2026-11-30 (Talaan 0.5.0)

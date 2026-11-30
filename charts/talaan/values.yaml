@@ -129,8 +129,8 @@ webhooks: []
 #    secretKey: webhook-secret        # key in existingSecret holding the HMAC secret
 
 security:
-  # Refuse password binds without LDAPS/StartTLS. null (default): on when this server has a
-  # certificate (ldaps.enabled or https.tlsSecret).
+  # Refuse password binds without LDAPS/StartTLS. null (default): on when ldaps.enabled (LDAP then
+  # has a certificate, for LDAPS and StartTLS); https.tlsSecret alone leaves it off.
   requireTlsForBind: null
   accountLockoutFailures: 5    # failed binds before an account is locked (0 = never)
   accountLockoutSeconds: 300

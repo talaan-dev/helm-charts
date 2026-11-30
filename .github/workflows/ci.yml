@@ -65,6 +65,8 @@ jobs:
           # require_tls_for_bind follows TLS unless pinned
           helm template t $c --set ldaps.enabled=true --set ldaps.tlsSecret=tls | grep -q 'require_tls_for_bind = true'
           helm template t $c | grep -q 'require_tls_for_bind = false'
+          # HTTPS alone gives LDAP no certificate: binds must not be refused for want of TLS
+          helm template t $c --set https.tlsSecret=tls | grep -q 'require_tls_for_bind = false'
           helm template t $c --set ldaps.enabled=true --set ldaps.tlsSecret=tls --set security.requireTlsForBind=false | grep -q 'require_tls_for_bind = false'
           refuse "needs web.sessionSecretKey" $cl $sec --set modules.web=true
           r $cl $sec --set modules.web=true --set web.sessionSecretKey=web
