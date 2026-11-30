@@ -29,13 +29,16 @@ jobs:
           # must fail, with this reason
           refuse(){ want="$1"; shift; if out=$(helm template t $c "$@" 2>&1); then echo "rendered: $*"; exit 1; fi
                     grep -q "$want" <<<"$out" || { echo "wrong reason for $*: $out"; exit 1; }; }
-          r $cl
-          r $cl --set lanService.enabled=true --set networkPolicy.enabled=true
+          sec="--set cluster.raftPort=7946 --set cluster.raftTlsSecret=rt"
+          leg="--set cluster.legacyRaftOnHttpPort=true"
+          r $cl $sec
+          r $cl $sec --set lanService.enabled=true --set networkPolicy.enabled=true
+          r $cl $leg
           r --set https.tlsSecret=tls --set lanService.enabled=true --set 'lanService.ports={ldap,http}'
           r --set modules.web=true --set modules.mcp=true --set modules.gateway=true --set 'proxy.trusted={10.0.0.0/8}'
           # ordinalIds: its own ConfigMap from 0.4.2, inline before
-          helm template t $c $cl --set cluster.ordinalIds.0=7 | grep -q 'name: t-talaan-cluster-ids'
-          if helm template t $c $cl --set cluster.ordinalIds.0=7 --set image.tag=0.4.1 | grep -q 'cluster-ids'; then
+          helm template t $c $cl $sec --set cluster.ordinalIds.0=7 | grep -q 'name: t-talaan-cluster-ids'
+          if helm template t $c $cl $leg --set cluster.ordinalIds.0=7 --set image.tag=0.4.1 | grep -q 'cluster-ids'; then
             echo "ordinalIds: image 0.4.1 must get the inline mapping"; exit 1
           fi
           # Raft on its own port over TLS (image >= 0.5.0): HTTPS in a cluster, and moving to it
@@ -44,13 +47,18 @@ jobs:
           r $cl $t5 --set cluster.raftPort=7946 --set cluster.raftTlsSecret=rt --set cluster.moveRaftPort=true
           helm template t $c $cl $t5 --set cluster.raftPort=7946 --set https.tlsSecret=tls | grep -q 'raft_url = "https://.*:7946"'
           helm template t $c $cl $t5 --set cluster.raftPort=7946 --set cluster.insecureRaft=true | grep -q 'insecure_raft = true'
-          helm template t $c $cl $t5 | grep -q 'forward_writes = true'
-          helm template t $c $cl $t5 --set cluster.seedFrom=/var/lib/talaan/seed/talaan.redb | grep -q 'TALAAN_SEED_FROM'
-          ! helm template t $c $cl --set image.tag=0.4.4 | grep -q forward_writes || { echo "0.4.4 must not get forward_writes"; exit 1; }
+          helm template t $c $cl $t5 $sec | grep -q 'forward_writes = true'
+          helm template t $c $cl $t5 $sec --set cluster.seedFrom=/var/lib/talaan/seed/talaan.redb | grep -q 'TALAAN_SEED_FROM'
+          ! helm template t $c $cl $leg --set image.tag=0.4.4 | grep -q forward_writes || { echo "0.4.4 must not get forward_writes"; exit 1; }
+          # The 0.4 layout only on request (upgrades of existing releases)
+          helm template t $c $cl $leg | grep -q 'raft_url = "http://.*:8080"'
+          refuse "goes in plain HTTP on 8080" $cl
+          refuse "goes in plain HTTP on 8080" $cl $t5
+          refuse "legacyRaftOnHttpPort is for releases still on the 0.4 layout" $cl $sec $leg
           refuse "needs Raft on its own port" $cl --set https.tlsSecret=tls
           refuse "serves Raft over TLS" $cl $t5 --set cluster.raftPort=7946
           refuse "needs image >= 0.5.0" $cl --set image.tag=0.4.4 --set cluster.raftPort=7946 --set https.tlsSecret=tls
-          refuse "insecureRaft is for cluster.raftPort" $cl --set cluster.insecureRaft=true
+          refuse "insecureRaft is for cluster.raftPort" $cl $leg --set cluster.insecureRaft=true
           refuse "odd replicaCount" --set cluster.enabled=true --set replicaCount=4
           refuse "moved to lanService" --set service.type=LoadBalancer
           refuse "ldaps.enabled is false" --set lanService.enabled=true --set 'lanService.ports={ldaps}'

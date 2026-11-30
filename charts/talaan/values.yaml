@@ -23,8 +23,12 @@ cluster:
   # delete the replaced pod by hand. Older images get it in the config (every pod restarts).
   ordinalIds: {}
   # Raft on its own internal port (image >= 0.5.0), over TLS: then the HTTP port may serve HTTPS
-  # (https.tlsSecret). 0 = Raft on the HTTP port, as before 0.5 (plain HTTP: avoid).
+  # (https.tlsSecret). A cluster needs it from chart 0.6.1 (or legacyRaftOnHttpPort below).
   raftPort: 0
+  # Only to upgrade a release that already runs Raft on the HTTP port (the 0.4 layout, plain HTTP):
+  # keeps that layout so the upgrade renders. Move to raftPort next (docs: "Moving a running 0.4
+  # cluster"). Talaan 0.6.0 refuses the 0.4 layout.
+  legacyRaftOnHttpPort: false
   # The Secret (kubernetes.io/tls) the Raft port serves; default https.tlsSecret. Its certificate
   # must name "*.<fullname>-headless.<namespace>.svc" (cert-manager: dnsNames).
   raftTlsSecret: ""

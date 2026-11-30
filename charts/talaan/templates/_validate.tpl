@@ -28,6 +28,12 @@ and a stray top-level key `dc` appears. Refuse to install a wrong suffix silentl
 {{- if and $.Values.cluster.enabled $.Values.cluster.raftPort (not $.Values.cluster.insecureRaft) (not (include "talaan.raftTlsSecret" $)) }}
 {{- fail "cluster.raftPort serves Raft over TLS: set cluster.raftTlsSecret (or https.tlsSecret). Plain Raft carries password hashes and the cluster secret; only for local tests: cluster.insecureRaft=true" }}
 {{- end }}
+{{- if and $.Values.cluster.enabled (not $.Values.cluster.raftPort) (not $.Values.cluster.legacyRaftOnHttpPort) }}
+{{- fail "cluster.enabled needs Raft on its own port: set cluster.raftPort (e.g. 7946) and cluster.raftTlsSecret, or cluster.insecureRaft=true for local tests only. Without raftPort, Raft (password hashes, the cluster secret) goes in plain HTTP on 8080. Upgrading a release that already runs the 0.4 layout? Set cluster.legacyRaftOnHttpPort=true, then move: https://talaan-dev.github.io/docs/guides/replication.html#moving-a-running-04-cluster" }}
+{{- end }}
+{{- if and $.Values.cluster.legacyRaftOnHttpPort $.Values.cluster.raftPort }}
+{{- fail "cluster.legacyRaftOnHttpPort is for releases still on the 0.4 layout (no cluster.raftPort); while moving, use cluster.moveRaftPort=true instead" }}
+{{- end }}
 {{- if and $.Values.cluster.insecureRaft (not $.Values.cluster.raftPort) }}
 {{- fail "cluster.insecureRaft is for cluster.raftPort" }}
 {{- end }}

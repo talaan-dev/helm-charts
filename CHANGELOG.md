@@ -4,6 +4,18 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/).
 
+## Unreleased (talaan-0.6.1, with Talaan 0.5.1)
+
+### Changed
+- **A cluster needs `cluster.raftPort`.** `cluster.enabled=true` without it used to render the 0.4 layout silently:
+  Raft, which carries password hashes and the cluster secret, in plain HTTP on 8080. The render now fails and says
+  what to set: `cluster.raftPort` + `cluster.raftTlsSecret`, or `cluster.insecureRaft=true` for local tests only.
+
+### Added
+- `cluster.legacyRaftOnHttpPort` (default `false`): keeps the 0.4 layout, only to upgrade a release that already
+  runs it. Set it for the upgrade, then move to `raftPort` ("Moving a running 0.4 cluster"). Talaan 0.6.0 refuses
+  that layout. It can't be combined with `cluster.raftPort` (use `cluster.moveRaftPort` while moving).
+
 ## talaan-0.6.0 - 2026-11-30 (Talaan 0.5.0)
 
 ### Added
