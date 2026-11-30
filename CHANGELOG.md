@@ -7,8 +7,9 @@ All notable changes to this project are documented here. The format follows
 ## Unreleased (talaan-0.6.1, with Talaan 0.5.1)
 
 ### Upgrade notes
-- **Web session key under 16 characters:** Talaan 0.5.1 refuses to start with a `web.sessionSecretKey` value under
-  16 characters, and warns under 32 (0.6.0 refuses under 32). Replace it first, e.g. with `openssl rand -base64 48`.
+- **Web session key under 16 characters:** Talaan 0.5.1 refuses to start when the Secret value that
+  `web.sessionSecretKey` names is under 16 characters, and warns under 32 (0.6.0 refuses under 32). Replace it first,
+  e.g. with `openssl rand -base64 48`.
 - **A cluster without `cluster.raftPort` no longer renders** (Raft in plain HTTP on 8080: password hashes, forwarded
   passwords, the cluster secret). Set `cluster.raftPort` + `cluster.raftTlsSecret`, or `cluster.insecureRaft=true`
   for local tests. A release that already runs that layout: set `cluster.legacyRaftOnHttpPort=true` for the upgrade,
@@ -32,12 +33,17 @@ All notable changes to this project are documented here. The format follows
   SSSD) in `limits.exempt`. Talaan 0.6.0 turns them on by default.
 
 ### Added
-- Alerts `TalaanPasswordCheckBusy` (password checks turned away for 5 min because the gate was full: LDAP 51 / HTTP 429), `TalaanPasswordCheckTimeouts` (checks timing out in the queue for 10 min) and `TalaanForwardedWritesFailing` (a member cannot reach the Raft leader for forwarded writes for 5 min), in deploy/monitoring and the chart's PrometheusRule. The two password-check alerts need Talaan 0.5.1 metrics and never fire on older servers; the forwarding alert needs 0.5.0. (Mia)
+- Alerts `TalaanPasswordCheckBusy` (password checks turned away for 5 min because the gate was full: LDAP 51 / HTTP
+  429), `TalaanPasswordCheckTimeouts` (checks timing out in the queue for 10 min) and `TalaanForwardedWritesFailing`
+  (a member cannot reach the Raft leader for forwarded writes for 5 min), in deploy/monitoring and the chart's
+  PrometheusRule. The two password-check alerts need Talaan 0.5.1 metrics and never fire on older servers; the
+  forwarding alert needs 0.5.0. (Mia)
 - `limits.maxSearchEntries`, `maxPagedEntries`, `searchTimeLimitMs`, `exempt`, `maxConcurrentHashes`, `hashWaitMs`
   and `cluster.maxMessageMib` (64), passed to the server for image >= 0.5.1.
 - `cluster.legacyRaftOnHttpPort` (default `false`): keeps the 0.4 layout, only to upgrade a release that already
-  runs it. It can't be combined with `cluster.raftPort` (use `cluster.moveRaftPort` while moving). With image
-  >= 0.5.1 it is passed on as `legacy_raft_on_http_port = true`, which silences the server's warning; the traffic stays unencrypted.
+  runs it. It can't be combined with `cluster.raftPort` (use `cluster.moveRaftPort` while moving). With image >=
+  0.5.1 it is passed on as `legacy_raft_on_http_port = true`, which silences the server's warning; the traffic stays
+  unencrypted.
 
 ### Changed
 - CI: every rendered config is checked by the release binary of the chart's server version (`ci/config-check.sh`,
