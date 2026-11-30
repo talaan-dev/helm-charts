@@ -24,12 +24,12 @@ All notable changes to this project are documented here. The format follows
 - `cluster.ordinalIds`: a pod that replaces a member which lost its data gets a new id.
 - `schema.enforce` and `schema.nestedGroups` (turn on nested groups after an AD or FreeIPA migration).
 
-### Upgrading from 0.4.x
+### Upgrading from 0.3.x
 - `service.type: LoadBalancer`, `service.loadBalancerIP` and `service.annotations` are refused: move them to
   `lanService` and pin the address with `metallb.universe.tf/loadBalancerIPs`, or MetalLB may hand out a new IP.
   With `--reuse-values`, set `service.type=ClusterIP` and the `lanService` values in the same upgrade.
-- `https.tlsSecret` is refused together with `cluster.enabled` (members talk on the HTTP port); planned: Raft on its
-  own internal port. Found in review by Carl.
+- `https.tlsSecret` is refused together with `cluster.enabled` (members talk on the HTTP port); Raft on its own internal port is
+  planned for chart 0.6.0 / Talaan 0.5.0. Found in review by Carl.
 
 ## talaan-0.4.0 - never published (its changes ship in 0.5.0)
 

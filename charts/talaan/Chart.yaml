@@ -24,10 +24,14 @@ annotations:
       image: ghcr.io/talaan-dev/talaan:0.4.2
   artifacthub.io/changes: |
     - kind: added
-      description: Talaan 0.3.3
+      description: Talaan 0.4.2
     - kind: added
-      description: "cluster.enabled: a Raft cluster with automatic failover (3, 5 or 7 pods, PodDisruptionBudget)"
+      description: "cluster.enabled: a Raft cluster with automatic failover (3, 5 or 7 pods, PDB); cluster.ordinalIds for replacements (only the replaced pod restarts)"
     - kind: added
-      description: "modules.gateway: forward auth for API gateways (off by default)"
-    - kind: fixed
-      description: read replicas (replicaCount > 1) did not start with image 0.2.0
+      description: "modules.web (web UI), modules.mcp (MCP server) and modules.gateway (forward auth), off by default"
+    - kind: added
+      description: "https.tlsSecret (HTTPS on the HTTP port), lanService (LAN-only LoadBalancer with the listed ports), networkPolicy, proxy.* (PROXY protocol), schema.*"
+    - kind: changed
+      description: "service.type LoadBalancer / loadBalancerIP / annotations are refused: use lanService"
+    - kind: security
+      description: "cluster.enabled with https.tlsSecret is refused (Raft on its own port comes in chart 0.6.0)"
