@@ -6,30 +6,36 @@ All notable changes to this project are documented here. The format follows
 
 ## Unreleased (talaan-0.6.1, with Talaan 0.5.1)
 
-### Changed
-- **A cluster needs `cluster.raftPort`.** `cluster.enabled=true` without it used to render the 0.4 layout silently:
-  Raft, which carries password hashes and the cluster secret, in plain HTTP on 8080. The render now fails and says
-  what to set: `cluster.raftPort` + `cluster.raftTlsSecret`, or `cluster.insecureRaft=true` for local tests only.
+### Upgrade notes
+- **Web session key under 16 characters:** Talaan 0.5.1 refuses to start with a `web.sessionSecretKey` value under
+  16 characters, and warns under 32 (0.6.0 refuses under 32). Replace it first, e.g. with `openssl rand -base64 48`.
+- **A cluster without `cluster.raftPort` no longer renders** (Raft in plain HTTP on 8080: password hashes, forwarded
+  passwords, the cluster secret). Set `cluster.raftPort` + `cluster.raftTlsSecret`, or `cluster.insecureRaft=true`
+  for local tests. A release that already runs that layout: set `cluster.legacyRaftOnHttpPort=true` for the upgrade,
+  then move ("Moving a running 0.4 cluster"). The Talaan 0.5.1 binary itself only warns on that layout; 0.6.0
+  refuses it unless `legacy_raft_on_http_port` is set.
+- **`modules.web` with `replicaCount` > 1 needs `web.sessionSecretKey`**, or the render fails: without it each pod
+  signed logins with its own key, and web sessions broke whenever a request reached another pod.
+- **NetworkPolicy turns on for clusters**: a cluster release that relied on the old default (`false`) gets a
+  NetworkPolicy after the upgrade. It closes the Raft port to anything outside the release; HTTP and LDAP stay
+  open until `networkPolicy.httpFrom` / `ldapFrom` are set. To keep it off: `networkPolicy.enabled=false` (a
+  release that already sets it keeps it off). Single servers are unchanged.
+- **`security.requireTlsForBind` turns on with `ldaps.enabled`**: on such a release, clients that bind in plain
+  LDAP fail after the upgrade until they use StartTLS or LDAPS. To keep the old behaviour: pin
+  `security.requireTlsForBind=false`. HTTPS alone (`https.tlsSecret`) leaves it off.
+- **Memory limit 256Mi** (was 128Mi): about 35 MiB at rest plus 19 MiB per concurrent password check.
 
 ### Added
 - `cluster.legacyRaftOnHttpPort` (default `false`): keeps the 0.4 layout, only to upgrade a release that already
-  runs it. Set it for the upgrade, then move to `raftPort` ("Moving a running 0.4 cluster"). Talaan 0.6.0 refuses
-  that layout. It can't be combined with `cluster.raftPort` (use `cluster.moveRaftPort` while moving).
-  With image >= 0.5.1 it is passed on as `legacy_raft_on_http_port = true`, which the server now requires for that
-  layout.
-- **`modules.web` with `replicaCount` > 1 needs `web.sessionSecretKey`**: without it each pod signed logins with its
-  own key, and web sessions broke whenever a request reached another pod. Image >= 0.5.1 also refuses a key shorter
-  than 32 characters.
+  runs it. It can't be combined with `cluster.raftPort` (use `cluster.moveRaftPort` while moving). With image
+  >= 0.5.1 it is passed on as `legacy_raft_on_http_port = true`, which silences the server's warning.
 
-### Changed (defaults)
-- `networkPolicy.enabled` is `null`: **on for a cluster**, closing the Raft port to anything but the release's own
-  pods (HTTP and LDAP stay open until `httpFrom` / `ldapFrom` are set); off for a single server. `true` keeps the
-  strict policy (HTTP only from the release and `httpFrom`), `false` turns it off. Ingress only. A release that
-  already sets `networkPolicy.enabled: false` keeps it off.
-- `security.requireTlsForBind` is `null`: **on when `ldaps.enabled`** (LDAP then has a certificate, for LDAPS and
-  StartTLS). `https.tlsSecret` alone leaves it off. Pin `false` if some LDAP clients still bind without
-  StartTLS/LDAPS.
-- Memory limit 256Mi (was 128Mi): about 35 MiB at rest plus 19 MiB per concurrent password check.
+### Changed
+- `networkPolicy.enabled` defaults to `null`: on for a cluster (Raft port closed to anything but the release's own
+  pods), off for a single server. `true` keeps the strict policy (HTTP only from the release and `httpFrom`),
+  `false` turns it off. Ingress only.
+- `security.requireTlsForBind` defaults to `null`: on when `ldaps.enabled` (LDAP then has a certificate for LDAPS
+  and StartTLS).
 
 ## talaan-0.6.0 - 2026-11-30 (Talaan 0.5.0)
 

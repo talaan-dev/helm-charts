@@ -79,7 +79,8 @@ schema:
 web:
   # Key in existingSecret that signs session cookies (at least 32 characters; 48 random bytes
   # base64-encoded is good). Set it so sessions survive restarts; required with replicaCount > 1.
-  # Image >= 0.5.1 refuses to start with a shorter one.
+  # Image 0.5.1 refuses to start with a key under 16 characters and warns under 32; 0.6.0
+  # refuses under 32.
   sessionSecretKey: ""
   # Secure cookies; unset = on when https.tlsSecret is set. Set true when an ingress or load
   # balancer terminates HTTPS in front of Talaan, or the session cookie goes out without Secure.
