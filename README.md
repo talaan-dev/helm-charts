@@ -12,11 +12,21 @@ helm install talaan oci://ghcr.io/talaan-dev/charts/talaan --set suffix='dc=exam
 
 | Chart | What it installs |
 |---|---|
-| [talaan](charts/talaan) | Talaan as a StatefulSet with a volume, HTTP probes, a restricted security context, and an optional Prometheus Operator ServiceMonitor |
+| [talaan](charts/talaan) | Talaan as a StatefulSet with a volume, HTTP probes, a restricted security context, and an optional Prometheus Operator ServiceMonitor; one server, a primary with read replicas, or a Raft cluster |
 
-Main settings (see [values.yaml](charts/talaan/values.yaml)): `suffix`, `existingSecret`,
-`modules.*` (api, scim, metrics, webhooks, otlp), `ldaps.enabled` + `ldaps.tlsSecret`,
-`webhooks`, `persistence.size`, `serviceMonitor.enabled`.
+Main settings (see [values.yaml](charts/talaan/values.yaml)):
+
+| Setting | What it does |
+|---|---|
+| `suffix`, `existingSecret` | the directory's base DN; the Secret with `admin-password`, `api-token` (and `cluster-secret`, `web-session-secret` when used) |
+| `modules.*` | `api`, `scim`, `metrics`, `webhooks`, `otlp`, `gateway`, `web` (the web UI), `mcp` |
+| `https.tlsSecret`, `ldaps.*` | HTTPS on the HTTP port and LDAPS, from kubernetes.io/tls Secrets (e.g. cert-manager) |
+| `lanService.*` | a second Service for clients outside Kubernetes (e.g. a LAN-only MetalLB IP) with only the ports you list |
+| `replicaCount`, `cluster.*` | read replicas, or a Raft cluster (`cluster.enabled`, 3/5/7 members, `ordinalIds`) |
+| `schema.*`, `proxy.*`, `networkPolicy.*` | schema rules and nested groups; PROXY protocol; an ingress NetworkPolicy |
+| `persistence.*`, `serviceMonitor.enabled` | the volume; Prometheus scraping |
+
+The [Kubernetes guide](https://talaan-dev.github.io/docs/install/kubernetes.html) covers each setup.
 
 ## Monitoring
 

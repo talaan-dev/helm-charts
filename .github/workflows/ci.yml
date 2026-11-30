@@ -20,6 +20,28 @@ jobs:
           done
       - name: Render the talaan chart with every option on
         run: helm template t charts/talaan --set ldaps.enabled=true --set ldaps.tlsSecret=tls --set serviceMonitor.enabled=true --set modules.otlp=true > /dev/null
+      - name: Render the talaan chart's other paths, and check its refusals
+        run: |
+          set -euo pipefail
+          c=charts/talaan
+          cl="--set cluster.enabled=true --set replicaCount=3"
+          r(){ helm template t $c "$@" > /dev/null; }
+          # must fail, with this reason
+          refuse(){ want="$1"; shift; if out=$(helm template t $c "$@" 2>&1); then echo "rendered: $*"; exit 1; fi
+                    grep -q "$want" <<<"$out" || { echo "wrong reason for $*: $out"; exit 1; }; }
+          r $cl
+          r $cl --set lanService.enabled=true --set networkPolicy.enabled=true
+          r --set https.tlsSecret=tls --set lanService.enabled=true --set 'lanService.ports={ldap,http}'
+          r --set modules.web=true --set modules.mcp=true --set modules.gateway=true --set 'proxy.trusted={10.0.0.0/8}'
+          # ordinalIds: its own ConfigMap from 0.4.2, inline before
+          helm template t $c $cl --set cluster.ordinalIds.0=7 | grep -q 'name: t-talaan-cluster-ids'
+          if helm template t $c $cl --set cluster.ordinalIds.0=7 --set image.tag=0.4.1 | grep -q 'cluster-ids'; then
+            echo "ordinalIds: image 0.4.1 must get the inline mapping"; exit 1
+          fi
+          refuse "cannot be combined with cluster.enabled" $cl --set https.tlsSecret=tls
+          refuse "odd replicaCount" --set cluster.enabled=true --set replicaCount=4
+          refuse "moved to lanService" --set service.type=LoadBalancer
+          refuse "ldaps.enabled is false" --set lanService.enabled=true --set 'lanService.ports={ldaps}'
 
   publish:
     needs: lint

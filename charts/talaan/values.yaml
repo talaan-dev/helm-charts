@@ -4,7 +4,24 @@ image:
   pullPolicy: IfNotPresent
 
 # Pod 0 is the primary; pods 1..n-1 are read replicas that follow it (needs an api-token in the secret).
+# With cluster.enabled, all pods are equal Raft members instead (3, 5 or 7).
 replicaCount: 1
+
+# Raft cluster with automatic failover (image >= 0.3.1; ordinalIds without restarts >= 0.4.2). Start it on a NEW release: members
+# start from empty data, and podManagementPolicy cannot change on an existing StatefulSet.
+# existingSecret needs admin-password, api-token and cluster-secret (32+ characters each for the
+# last two). Members prefer different nodes; for production set `affinity` to a required rule.
+# Changing replicaCount later does not add or remove members by itself: see the install notes.
+cluster:
+  enabled: false
+  secretKey: cluster-secret   # key in existingSecret, at least 32 characters
+  snapshotEvery: 10000
+  # Pod ordinal -> member id, for a pod that replaces a member which lost its data: it must
+  # come back under a NEW id, e.g. {"0": 7}. See the docs: "A member lost its data".
+  # Only for replacing a member of a RUNNING cluster: a mapped pod joins (`talaan cluster add`).
+  # With image >= 0.4.2 the mapping lives in its own ConfigMap, so changing it restarts no pod:
+  # delete the replaced pod by hand. Older images get it in the config (every pod restarts).
+  ordinalIds: {}
 
 suffix: dc=example,dc=org
 # More naming contexts: another domain, or a child domain under `suffix`.
@@ -21,6 +38,64 @@ modules:
   metrics: true
   webhooks: true
   otlp: false
+  # /gateway/auth: forward-auth for Traefik, nginx, Envoy, Kong, ... (needs image >= 0.3.0)
+  gateway: false
+  # /ui: the web UI (browse, search, history, time travel, edit, unlock). Image >= 0.4.0.
+  web: false
+  # /mcp: MCP server for AI assistants, read-only unless mcp.allowWrites. Image >= 0.4.0.
+  mcp: false
+
+# Schema rules (image >= 0.3.0; nestedGroups >= 0.4.0).
+schema:
+  enforce: true          # required attributes and value syntax of the standard classes
+  # memberOf and access rules follow groups inside groups (AD and FreeIPA use them). Widens
+  # access when a rule names a group that contains other groups.
+  nestedGroups: false
+
+# Used when modules.web is true.
+web:
+  # Key in existingSecret that signs session cookies (48+ random bytes). Set it so sessions
+  # survive restarts and work on every pod; unset = a random key per pod.
+  sessionSecretKey: ""
+  # Secure cookies; unset = on when https.tlsSecret is set. Set true when an ingress or load
+  # balancer terminates HTTPS in front of Talaan, or the session cookie goes out without Secure.
+  secureCookie: null
+
+# Used when modules.mcp is true.
+mcp:
+  allowWrites: false
+
+# HTTPS on the HTTP port (web UI, API, SCIM, metrics), from a kubernetes.io/tls Secret, e.g. a
+# cert-manager Certificate. The probes switch to HTTPS too. Image >= 0.4.0.
+https:
+  tlsSecret: ""
+
+# A second Service for clients outside Kubernetes (e.g. a LAN-only MetalLB address), with only
+# the ports they need. The main Service above stays for in-cluster use, so the HTTP port's
+# /raft, /metrics and API are not on the LAN unless you add `http` here.
+lanService:
+  enabled: false
+  type: LoadBalancer
+  # MetalLB: pin the address with its annotation (spec.loadBalancerIP is deprecated).
+  annotations: {}
+  #  metallb.universe.tf/loadBalancerIPs: 10.20.20.230
+  # Local keeps the client's real address (per-IP lockout works) without PROXY protocol.
+  externalTrafficPolicy: Local
+  ports: [ldap]               # any of: ldap, ldaps, http (http = web UI, API, SCIM)
+  # With cluster.enabled, LDAP writes that land on a follower get a referral to the leader's
+  # in-cluster name, which LAN clients cannot reach: write from inside the cluster (or via the
+  # API on the leader) until 0.6.0.
+
+# PROXY protocol from TCP load balancers in front of Talaan (CIDRs). Every connection from
+# these addresses MUST carry the header. Image >= 0.4.0.
+proxy:
+  trusted: []
+  headerTimeout: 5s
+
+# Used when modules.gateway is true.
+gateway:
+  cacheTtl: 30s           # reuse a decision this long; 0s turns the cache off
+  trustedProxies: []      # CIDRs whose X-Forwarded-For names the client, e.g. ["10.42.0.0/16"]
 
 # OTLP/HTTP collector, used when modules.otlp is true.
 otlpEndpoint: http://otel-collector.observability:4318
@@ -65,6 +140,21 @@ service:
   ldapPort: 389
   ldapsPort: 636
   httpPort: 8080
+
+# A NetworkPolicy for the pods (ingress only; needs a CNI that enforces it, e.g. Calico or Cilium).
+# Recommended with cluster.enabled: members talk Raft on the HTTP port.
+# With lanService listing `http` (the web UI on the LAN), add the LAN to httpFrom, e.g.
+# `- ipBlock: {cidr: 10.20.20.0/24}`, or browsers there are blocked.
+networkPolicy:
+  enabled: false
+  # Who else may reach the HTTP port (web UI, API, SCIM, /metrics): NetworkPolicy peers. Add your
+  # ingress controller, API gateway and Prometheus here, or they are cut off.
+  httpFrom: []
+  #  - namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: ingress-nginx } }
+  #  - namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: monitoring } }
+  # Who may reach LDAP/LDAPS; empty = anyone (pods, and LAN clients through lanService).
+  ldapFrom: []
+  #  - ipBlock: { cidr: 10.20.20.0/24 }
 
 serviceMonitor:
   enabled: false     # needs the Prometheus Operator CRDs

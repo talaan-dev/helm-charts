@@ -8,6 +8,19 @@ and a stray top-level key `dc` appears. Refuse to install a wrong suffix silentl
 {{- fail (printf "suffix was split at a comma by --set (suffix=%q, stray %s=%v). Escape the commas: --set suffix='%s\\,%s=%v' or put suffix in a values file." $.Values.suffix $k (index $.Values $k) $.Values.suffix $k (index $.Values $k)) }}
 {{- end }}
 {{- end }}
+{{- if $.Values.cluster.enabled }}
+{{- $n := int $.Values.replicaCount }}
+{{- if or (lt $n 3) (eq (mod $n 2) 0) }}{{ fail (printf "cluster.enabled needs an odd replicaCount of 3 or more (got %d): an odd number keeps a majority after a loss" $n) }}{{ end }}
+{{- end }}
+{{- if or (ne $.Values.service.type "ClusterIP") $.Values.service.loadBalancerIP $.Values.service.annotations }}
+{{- fail "service.type, service.loadBalancerIP and service.annotations moved to lanService (chart 0.5.0): set lanService.enabled=true, lanService.ports and lanService.annotations (metallb.universe.tf/loadBalancerIPs: <your IP>). The main Service stays ClusterIP so /raft and /metrics are never on the LAN." }}
+{{- end }}
+{{- if and $.Values.lanService.enabled (has "ldaps" $.Values.lanService.ports) (not $.Values.ldaps.enabled) }}
+{{- fail "lanService.ports lists ldaps but ldaps.enabled is false" }}
+{{- end }}
+{{- if and $.Values.cluster.enabled $.Values.https.tlsSecret }}
+{{- fail "https.tlsSecret cannot be combined with cluster.enabled yet: members talk to each other on the HTTP port, which would then speak only TLS (planned: Raft on its own internal port). Terminate HTTPS at an ingress, or run a single server." }}
+{{- end }}
 {{- range $s := $.Values.additionalSuffixes }}
 {{- if not (contains "=" $s) }}{{ fail (printf "additionalSuffixes entry %q is not a DN" $s) }}{{ end }}
 {{- end }}

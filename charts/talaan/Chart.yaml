@@ -2,8 +2,8 @@ apiVersion: v2
 name: talaan
 description: Lightweight LDAPv3 + SCIM directory with a full change history
 type: application
-version: 0.3.1
-appVersion: "0.2.0"
+version: 0.5.0
+appVersion: "0.4.2"
 home: https://github.com/talaan-dev/talaan
 sources: [https://github.com/talaan-dev/talaan]
 keywords: [ldap, scim, directory, identity]
@@ -21,9 +21,17 @@ annotations:
       url: https://github.com/talaan-dev/helm-charts
   artifacthub.io/images: |
     - name: talaan
-      image: ghcr.io/talaan-dev/talaan:0.2.0
+      image: ghcr.io/talaan-dev/talaan:0.4.2
   artifacthub.io/changes: |
-    - kind: fixed
-      description: refuse a suffix that helm --set split at a comma (escape it as dc=example\,dc=org)
     - kind: added
-      description: Artifact Hub verified-publisher metadata
+      description: Talaan 0.4.2
+    - kind: added
+      description: "cluster.enabled: a Raft cluster with automatic failover (3, 5 or 7 pods, PDB); cluster.ordinalIds for replacements (only the replaced pod restarts)"
+    - kind: added
+      description: "modules.web (web UI), modules.mcp (MCP server) and modules.gateway (forward auth), off by default"
+    - kind: added
+      description: "https.tlsSecret (HTTPS on the HTTP port), lanService (LAN-only LoadBalancer with the listed ports), networkPolicy, proxy.* (PROXY protocol), schema.*"
+    - kind: changed
+      description: "service.type LoadBalancer / loadBalancerIP / annotations are refused: use lanService"
+    - kind: security
+      description: "cluster.enabled with https.tlsSecret is refused (Raft on its own port comes in chart 0.6.0)"

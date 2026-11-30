@@ -4,6 +4,53 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/).
 
+## talaan-0.5.0 - 2026-11-30 (Talaan 0.4.2)
+
+### Added
+- `modules.web` and `modules.mcp` (off), `web.sessionSecretKey` / `web.secureCookie`, `mcp.allowWrites`.
+- `https.tlsSecret`: HTTPS on the HTTP port from a kubernetes.io/tls Secret (e.g. cert-manager); the probes
+  switch to HTTPS.
+- `proxy.trusted` / `proxy.headerTimeout`: PROXY protocol from TCP load balancers.
+- `cluster.ordinalIds`: a pod that replaces a member which lost its data gets a new id. With image >= 0.4.2 it is rendered into its own ConfigMap (`<name>-cluster-ids`, read through
+  `[cluster] ordinal_ids_file`) that is not part of checksum/config, so mapping a replacement restarts no pod; the
+  members list stays the founding one. Older images keep the inline mapping.
+- `networkPolicy` (off): ingress only. The HTTP port (Raft, API, SCIM, web UI, /metrics) is open to the release's
+  pods and `networkPolicy.httpFrom` (add your ingress, gateway and Prometheus); LDAP/LDAPS to `networkPolicy.ldapFrom`
+  (empty: anyone). Recommended with `cluster.enabled`.
+- `lanService`: a second Service for clients outside Kubernetes (e.g. a LAN-only MetalLB address) with only the
+  listed ports (`ldap`, `ldaps`, `http`; HTTP on 443 when HTTPS is on) and `externalTrafficPolicy: Local`, so the
+  real client address reaches per-IP lockout. The HTTP port's /raft, /metrics and API stay off the LAN unless
+  `http` is listed.
+- `schema.enforce` and `schema.nestedGroups` (turn on nested groups after an AD or FreeIPA migration).
+
+### Upgrading from 0.3.x
+- `service.type: LoadBalancer`, `service.loadBalancerIP` and `service.annotations` are refused: move them to
+  `lanService` and pin the address with `metallb.universe.tf/loadBalancerIPs`, or MetalLB may hand out a new IP.
+  With `--reuse-values`, set `service.type=ClusterIP` and the `lanService` values in the same upgrade.
+- `https.tlsSecret` is refused together with `cluster.enabled` (members talk on the HTTP port); Raft on its own internal port is
+  planned for chart 0.6.0 / Talaan 0.5.0. Found in review by Carl.
+- With `cluster.enabled` and `lanService`, LAN LDAP clients cannot follow the referral a follower sends for a
+  write (it names the leader's in-cluster address): write from inside the cluster. Found by lazy-carl; a fix is
+  planned for 0.6.0.
+
+## talaan-0.4.0 - never published (its changes ship in 0.5.0)
+
+### Added
+- `modules.gateway` (default false) and `gateway.cacheTtl` / `gateway.trustedProxies`: Talaan as
+  the forward-auth backend for API gateways. Needs image 0.3.0, so it ships with appVersion 0.3.0
+  (older binaries refuse the unknown `gateway` key).
+- `cluster.enabled`: a Raft cluster with automatic failover. Every pod is a member (id = ordinal + 1, listed by
+  its headless-Service name), the secret comes from `existingSecret` (`cluster.secretKey`), pods start in
+  parallel, and a PodDisruptionBudget keeps a majority (`maxUnavailable: 1`). The chart refuses an even or
+  smaller-than-3 `replicaCount`. Install it as a new release: members start from empty data.
+  Members prefer different nodes (pod anti-affinity, overridable with `affinity`), volumes are kept on delete
+  and scale-down, the api-token key is required in cluster mode, and the install notes show how to check the
+  cluster and how to scale it (`cluster add` / `cluster remove`). Found in review by Carl.
+
+### Fixed
+- Read replicas (`replicaCount > 1`, pods 1..n-1) failed to start with image 0.2.0, which was built without
+  the `replica` feature. Image 0.3.0 includes it.
+
 ## talaan-0.3.1 - 2026-11-30
 
 ### Fixed

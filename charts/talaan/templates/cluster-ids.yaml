@@ -1,0 +1,15 @@
+{{- if include "talaan.idsFile" . }}
+# Pod ordinal -> member id for pods that replaced a member which lost its data. Left out of the
+# pods' config checksum on purpose: after a change, delete only the replaced pod.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "talaan.fullname" . }}-cluster-ids
+  labels: {{- include "talaan.labels" . | nindent 4 }}
+data:
+  cluster-ids.toml: |
+    [ordinal_ids]
+    {{- range $ord, $id := .Values.cluster.ordinalIds }}
+    {{ $ord | quote }} = {{ int $id }}
+    {{- end }}
+{{- end }}

@@ -14,5 +14,7 @@ helm install talaan oci://ghcr.io/talaan-dev/charts/talaan --set suffix='dc=exam
 * `serviceMonitor.enabled`, `prometheusRule.enabled`, `grafanaDashboard.enabled` wire up
   kube-prometheus-stack.
 * `security.*`, `limits.*` and `acl.rules` set login protection, rate limits and access rules.
+* `cluster.enabled` (Raft, failover), `https.tlsSecret`, `lanService.*`, `networkPolicy.*` and
+  `modules.web`/`modules.mcp`: see the [Kubernetes guide](https://talaan-dev.github.io/docs/install/kubernetes.html).
 
 Documentation: <https://talaan-dev.github.io/docs/> · Source: <https://github.com/talaan-dev/talaan>

@@ -22,6 +22,58 @@ data:
 
     [http]
     listen = "0.0.0.0:8080"
+    {{- if .Values.https.tlsSecret }}
+    tls_cert = "/etc/talaan/http-tls/tls.crt"
+    tls_key = "/etc/talaan/http-tls/tls.key"
+    {{- end }}
+    {{- if .Values.modules.web }}
+
+    [web]
+    {{- with .Values.web.sessionSecretKey }}
+    session_secret_file = "/etc/talaan/secret/{{ . }}"
+    {{- end }}
+    {{- if not (kindIs "invalid" .Values.web.secureCookie) }}
+    secure_cookie = {{ .Values.web.secureCookie }}
+    {{- end }}
+    {{- end }}
+    {{- if .Values.modules.mcp }}
+
+    [mcp]
+    allow_writes = {{ .Values.mcp.allowWrites }}
+    {{- end }}
+    {{- if .Values.proxy.trusted }}
+
+    [proxy]
+    trusted = {{ .Values.proxy.trusted | toJson }}
+    header_timeout = {{ .Values.proxy.headerTimeout | quote }}
+    {{- end }}
+    {{- if .Values.cluster.enabled }}
+    {{- $fn := include "talaan.fullname" . }}
+
+    # Each pod is member <ordinal + 1> (from HOSTNAME); every pod lists them all.
+    [cluster]
+    secret_file = "/etc/talaan/secret/{{ .Values.cluster.secretKey }}"
+    snapshot_every = {{ int .Values.cluster.snapshotEvery }}
+    {{- $idsFile := include "talaan.idsFile" . }}
+    {{- if $idsFile }}
+    # Pod ordinal -> new id for replacements, in its own ConfigMap: a change restarts no pod.
+    ordinal_ids_file = "/etc/talaan/cluster-ids/cluster-ids.toml"
+    {{- end }}
+    {{- with (not $idsFile) | ternary .Values.cluster.ordinalIds dict }}
+    # A pod that replaced a member which lost its data runs under a new id.
+    [cluster.ordinal_ids]
+    {{- range $ord, $id := . }}
+    {{ $ord | quote }} = {{ int $id }}
+    {{- end }}
+    {{- end }}
+    [cluster.members]
+    {{- range $i := until (int .Values.replicaCount) }}
+    {{- $host := printf "%s-%d.%s-headless.%s.svc" $fn $i $fn $.Release.Namespace }}
+    {{- $id := add $i 1 }}
+    {{- if not $idsFile }}{{ with index ($.Values.cluster.ordinalIds | default dict) (toString $i) }}{{ $id = int . }}{{ end }}{{ end }}
+    {{ $id }} = { raft_url = "http://{{ $host }}:8080", ldap_url = "ldap://{{ $host }}:3389", api_url = "http://{{ $host }}:8080" }
+    {{- end }}
+    {{- end }}
 
     [security]
     require_tls_for_bind = {{ .Values.security.requireTlsForBind }}
@@ -36,12 +88,24 @@ data:
     max_connections = {{ .Values.limits.maxConnections }}
     max_connections_per_ip = {{ .Values.limits.maxConnectionsPerIp }}
 
+    [schema]
+    enforce = {{ .Values.schema.enforce }}
+    {{- if .Values.schema.nestedGroups }}
+    nested_groups = true
+    {{- end }}
+
     [access]
     keep_default_rules = {{ .Values.acl.keepDefaultRules }}
 
     [modules]
     {{- range $k, $v := .Values.modules }}
     {{ $k }} = {{ $v }}
+    {{- end }}
+    {{- if .Values.modules.gateway }}
+
+    [gateway]
+    cache_ttl = {{ .Values.gateway.cacheTtl | quote }}
+    trusted_proxies = {{ .Values.gateway.trustedProxies | toJson }}
     {{- end }}
     {{- with .Values.acl.rules }}
 
