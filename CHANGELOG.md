@@ -32,6 +32,7 @@ All notable changes to this project are documented here. The format follows
   SSSD) in `limits.exempt`. Talaan 0.6.0 turns them on by default.
 
 ### Added
+- Alerts `TalaanPasswordCheckBusy` (password checks turned away for 5 min because the gate was full: LDAP 51 / HTTP 429), `TalaanPasswordCheckTimeouts` (checks timing out in the queue for 10 min) and `TalaanForwardedWritesFailing` (a member cannot reach the Raft leader for forwarded writes for 5 min), in deploy/monitoring and the chart's PrometheusRule. The two password-check alerts need Talaan 0.5.1 metrics and never fire on older servers; the forwarding alert needs 0.5.0. (Mia)
 - `limits.maxSearchEntries`, `maxPagedEntries`, `searchTimeLimitMs`, `exempt`, `maxConcurrentHashes`, `hashWaitMs`
   and `cluster.maxMessageMib` (64), passed to the server for image >= 0.5.1.
 - `cluster.legacyRaftOnHttpPort` (default `false`): keeps the 0.4 layout, only to upgrade a release that already
