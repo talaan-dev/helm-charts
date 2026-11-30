@@ -16,6 +16,7 @@ All notable changes to this project are documented here. The format follows
   real client address reaches per-IP lockout. The HTTP port's /raft, /metrics and API stay off the LAN unless
   `http` is listed.
 - `cluster.ordinalIds`: a pod that replaces a member which lost its data gets a new id.
+- `schema.enforce` and `schema.nestedGroups` (turn on nested groups after an AD or FreeIPA migration).
 
 ### Upgrading from 0.4.x
 - `service.type: LoadBalancer`, `service.loadBalancerIP` and `service.annotations` are refused: move them to

@@ -83,6 +83,12 @@ data:
     max_connections = {{ .Values.limits.maxConnections }}
     max_connections_per_ip = {{ .Values.limits.maxConnectionsPerIp }}
 
+    [schema]
+    enforce = {{ .Values.schema.enforce }}
+    {{- if .Values.schema.nestedGroups }}
+    nested_groups = true
+    {{- end }}
+
     [access]
     keep_default_rules = {{ .Values.acl.keepDefaultRules }}
 

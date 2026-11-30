@@ -42,6 +42,13 @@ modules:
   # /mcp: MCP server for AI assistants, read-only unless mcp.allowWrites. Image >= 0.4.0.
   mcp: false
 
+# Schema rules (image >= 0.3.0; nestedGroups >= 0.4.0).
+schema:
+  enforce: true          # required attributes and value syntax of the standard classes
+  # memberOf and access rules follow groups inside groups (AD and FreeIPA use them). Widens
+  # access when a rule names a group that contains other groups.
+  nestedGroups: false
+
 # Used when modules.web is true.
 web:
   # Key in existingSecret that signs session cookies (48+ random bytes). Set it so sessions
