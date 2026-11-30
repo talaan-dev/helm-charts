@@ -4,7 +4,7 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/).
 
-## talaan-0.5.0 - unreleased (Talaan 0.4.0)
+## talaan-0.5.0 - 2026-11-30 (Talaan 0.4.2)
 
 ### Added
 - `modules.web` and `modules.mcp` (off), `web.sessionSecretKey` / `web.secureCookie`, `mcp.allowWrites`.
@@ -31,7 +31,7 @@ All notable changes to this project are documented here. The format follows
 - `https.tlsSecret` is refused together with `cluster.enabled` (members talk on the HTTP port); planned: Raft on its
   own internal port. Found in review by Carl.
 
-## talaan-0.4.0 - 2026-11-30 (Talaan 0.3.3)
+## talaan-0.4.0 - never published (its changes ship in 0.5.0)
 
 ### Added
 - `modules.gateway` (default false) and `gateway.cacheTtl` / `gateway.trustedProxies`: Talaan as
