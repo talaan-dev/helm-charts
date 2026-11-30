@@ -76,6 +76,12 @@ data:
     insecure_raft = true
     {{- end }}
     {{- end }}
+    {{- if include "talaan.v051" $ }}
+    max_message_mib = {{ if kindIs "invalid" $.Values.cluster.maxMessageMib }}64{{ else }}{{ int $.Values.cluster.maxMessageMib }}{{ end }}
+    {{- end }}
+    {{- if and $.Values.cluster.legacyRaftOnHttpPort (include "talaan.v051" $) }}
+    legacy_raft_on_http_port = true
+    {{- end }}
     {{- with (not $idsFile) | ternary .Values.cluster.ordinalIds dict }}
     # A pod that replaced a member which lost its data runs under a new id.
     [cluster.ordinal_ids]
@@ -93,7 +99,7 @@ data:
     {{- end }}
 
     [security]
-    require_tls_for_bind = {{ .Values.security.requireTlsForBind }}
+    require_tls_for_bind = {{ include "talaan.requireTlsForBind" . }}
     account_lockout_failures = {{ .Values.security.accountLockoutFailures }}
     account_lockout_seconds = {{ .Values.security.accountLockoutSeconds }}
     ip_lockout_failures = {{ .Values.security.ipLockoutFailures }}
@@ -104,6 +110,14 @@ data:
     burst = {{ .Values.limits.burst | float64 }}
     max_connections = {{ .Values.limits.maxConnections }}
     max_connections_per_ip = {{ .Values.limits.maxConnectionsPerIp }}
+    {{- if include "talaan.v051" . }}
+    max_search_entries = {{ if kindIs "invalid" .Values.limits.maxSearchEntries }}0{{ else }}{{ int .Values.limits.maxSearchEntries }}{{ end }}
+    max_paged_entries = {{ if kindIs "invalid" .Values.limits.maxPagedEntries }}0{{ else }}{{ int .Values.limits.maxPagedEntries }}{{ end }}
+    search_time_limit_ms = {{ if kindIs "invalid" .Values.limits.searchTimeLimitMs }}0{{ else }}{{ int .Values.limits.searchTimeLimitMs }}{{ end }}
+    exempt = {{ .Values.limits.exempt | default list | toJson }}
+    max_concurrent_hashes = {{ if kindIs "invalid" .Values.limits.maxConcurrentHashes }}0{{ else }}{{ int .Values.limits.maxConcurrentHashes }}{{ end }}
+    hash_wait_ms = {{ if kindIs "invalid" .Values.limits.hashWaitMs }}2000{{ else }}{{ int .Values.limits.hashWaitMs }}{{ end }}
+    {{- end }}
 
     [schema]
     enforce = {{ .Values.schema.enforce }}

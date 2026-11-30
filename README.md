@@ -22,9 +22,13 @@ Main settings (see [values.yaml](charts/talaan/values.yaml)):
 | `modules.*` | `api`, `scim`, `metrics`, `webhooks`, `otlp`, `gateway`, `web` (the web UI), `mcp` |
 | `https.tlsSecret`, `ldaps.*` | HTTPS on the HTTP port and LDAPS, from kubernetes.io/tls Secrets (e.g. cert-manager) |
 | `lanService.*` | a second Service for clients outside Kubernetes (e.g. a LAN-only MetalLB IP) with only the ports you list |
-| `replicaCount`, `cluster.*` | read replicas, or a Raft cluster (`cluster.enabled`, 3/5/7 members, `ordinalIds`) |
-| `schema.*`, `proxy.*`, `networkPolicy.*` | schema rules and nested groups; PROXY protocol; an ingress NetworkPolicy |
-| `persistence.*`, `serviceMonitor.enabled` | the volume; Prometheus scraping |
+| `replicaCount`, `cluster.*` | read replicas, or a Raft cluster (`cluster.enabled`, 3/5/7 members, `ordinalIds`). From 0.6.1 a cluster needs `cluster.raftPort` + `cluster.raftTlsSecret` (Raft over TLS on its own port), or `cluster.legacyRaftOnHttpPort=true` to upgrade one still on the 0.4 layout; `cluster.maxMessageMib` (64) bounds a snapshot |
+| `web.sessionSecretKey` | the key in `existingSecret` that signs web logins (at least 16 characters from image 0.5.1, 32 recommended); required with `replicaCount` > 1 |
+| `security.*` | login lockouts; `requireTlsForBind` (from 0.6.1 on by default when `ldaps.enabled`) |
+| `limits.*` | rate and connection caps; search limits (off by default; recommended on, with sync accounts in `limits.exempt`); the password-check gate (`maxConcurrentHashes`, `hashWaitMs`) |
+| `schema.*`, `proxy.*`, `networkPolicy.*` | schema rules and nested groups; PROXY protocol; an ingress NetworkPolicy (from 0.6.1 on by default for a cluster, closing the Raft port to anything outside the release) |
+| `persistence.*`, `resources.*` | the volume; memory (256Mi by default: ~35 MiB plus 19 MiB per concurrent password check, plus ~3x a snapshot in a cluster) |
+| `serviceMonitor.*` | Prometheus scraping (`scheme` and `tlsConfig` for a server that serves HTTPS, from 0.6.1) |
 
 The [Kubernetes guide](https://talaan-dev.github.io/docs/install/kubernetes.html) covers each setup.
 

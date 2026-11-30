@@ -23,8 +23,12 @@ cluster:
   # delete the replaced pod by hand. Older images get it in the config (every pod restarts).
   ordinalIds: {}
   # Raft on its own internal port (image >= 0.5.0), over TLS: then the HTTP port may serve HTTPS
-  # (https.tlsSecret). 0 = Raft on the HTTP port, as before 0.5 (plain HTTP: avoid).
+  # (https.tlsSecret). A cluster needs it from chart 0.6.1 (or legacyRaftOnHttpPort below).
   raftPort: 0
+  # Only to upgrade a release that already runs Raft on the HTTP port (the 0.4 layout, plain HTTP):
+  # keeps that layout so the upgrade renders. Move to raftPort next (docs: "Moving a running 0.4
+  # cluster"). Talaan 0.6.0 refuses the 0.4 layout.
+  legacyRaftOnHttpPort: false
   # The Secret (kubernetes.io/tls) the Raft port serves; default https.tlsSecret. Its certificate
   # must name "*.<fullname>-headless.<namespace>.svc" (cert-manager: dnsNames).
   raftTlsSecret: ""
@@ -32,6 +36,10 @@ cluster:
   raftCaKey: ca.crt
   # Raft on raftPort WITHOUT TLS: local tests only (password hashes and the cluster secret in clear).
   insecureRaft: false
+  # Image >= 0.5.1: the largest Raft message, in MiB. A late or lagging member gets the whole
+  # event log as one snapshot; past this the leader logs an error and the member stays behind.
+  # Installing a snapshot takes about 3x its size in memory: raise resources.limits.memory with it.
+  maxMessageMib: 64
   # Image >= 0.5.0: a write that reaches a follower is sent to the leader (false: a referral or 503).
   forwardWrites: true
   # Image >= 0.5.0, NEW cluster only: member 1 starts from this copy of an existing server's
@@ -73,8 +81,10 @@ schema:
 
 # Used when modules.web is true.
 web:
-  # Key in existingSecret that signs session cookies (48+ random bytes). Set it so sessions
-  # survive restarts and work on every pod; unset = a random key per pod.
+  # Key in existingSecret that signs session cookies (at least 32 characters; 48 random bytes
+  # base64-encoded is good). Set it so sessions survive restarts; required with replicaCount > 1.
+  # Image 0.5.1 refuses to start with a key under 16 characters and warns under 32; 0.6.0
+  # refuses under 32.
   sessionSecretKey: ""
   # Secure cookies; unset = on when https.tlsSecret is set. Set true when an ingress or load
   # balancer terminates HTTPS in front of Talaan, or the session cookie goes out without Secure.
@@ -124,7 +134,9 @@ webhooks: []
 #    secretKey: webhook-secret        # key in existingSecret holding the HMAC secret
 
 security:
-  requireTlsForBind: false     # refuse password binds without LDAPS/StartTLS
+  # Refuse password binds without LDAPS/StartTLS. null (default): on when ldaps.enabled (LDAP then
+  # has a certificate, for LDAPS and StartTLS); https.tlsSecret alone leaves it off.
+  requireTlsForBind: null
   accountLockoutFailures: 5    # failed binds before an account is locked (0 = never)
   accountLockoutSeconds: 300
   ipLockoutFailures: 20        # failed binds before a client address is locked (0 = never)
@@ -135,6 +147,19 @@ limits:
   burst: 0
   maxConnections: 4096
   maxConnectionsPerIp: 0
+  # Image >= 0.5.1. Searches by anyone but the admin and `exempt` (0 = unlimited): the entries up
+  # to the limit, then sizeLimitExceeded / timeLimitExceeded. Off by default in chart 0.6.x
+  # (image 0.6.0 turns them on). Recommended: 5000, 50000, 10000, with sync accounts in exempt.
+  maxSearchEntries: 0
+  maxPagedEntries: 0
+  searchTimeLimitMs: 0
+  # DNs and groups the search limits don't apply to (sync accounts: Keycloak, Authentik, SSSD).
+  # Limits only, access rules still apply; keep an exempt group admin-managed.
+  exempt: []
+  # Password checks at once (Argon2id, 19 MiB each; 0 = the CPUs, at most 4), and how long one
+  # waits before "busy" (LDAP 51, HTTP 429).
+  maxConcurrentHashes: 0
+  hashWaitMs: 2000
 
 # Access rules; the built-in ones (users read, users change their own password) stay unless
 # keepDefaultRules is false.
@@ -165,7 +190,11 @@ service:
 # With lanService listing `http` (the web UI on the LAN), add the LAN to httpFrom, e.g.
 # `- ipBlock: {cidr: 10.20.20.0/24}`, or browsers there are blocked.
 networkPolicy:
-  enabled: false
+  # null (default): on for a cluster, closing the Raft port to anything but this release's pods
+  # (HTTP and LDAP stay open until httpFrom / ldapFrom are set); off for a single server.
+  # true: on, and the HTTP port is reachable only from this release and httpFrom. Ingress only:
+  # egress is not restricted.
+  enabled: null
   # Who else may reach the HTTP port (web UI, API, SCIM, /metrics): NetworkPolicy peers. Add your
   # ingress controller, API gateway and Prometheus here, or they are cut off.
   httpFrom: []
@@ -179,6 +208,13 @@ serviceMonitor:
   enabled: false     # needs the Prometheus Operator CRDs
   interval: 30s
   labels: {}         # e.g. release: kube-prometheus-stack, to match your Prometheus selector
+  # http or https; empty = https when https.tlsSecret is set (the metrics port serves HTTPS then).
+  scheme: ""
+  # Passed as the endpoint's tlsConfig, e.g. to trust the server's CA:
+  #   tlsConfig:
+  #     ca: { configMap: { name: talaan-ca, key: ca.crt } }
+  #     serverName: talaan.talaan.svc
+  tlsConfig: {}
 
 # Grafana dashboard as a ConfigMap, picked up by the Grafana sidecar (kube-prometheus-stack).
 grafanaDashboard:
@@ -192,9 +228,13 @@ prometheusRule:
   enabled: false
   labels: {}         # e.g. release: kube-prometheus-stack
 
+# Memory: about 35 MiB at rest, plus 19 MiB per password check running at once (Argon2id;
+# limits.maxConcurrentHashes, at most 4 by default), plus in a cluster about 3x a snapshot while a
+# member installs one (the whole event log; up to cluster.maxMessageMib). With 4 checks at once,
+# 256Mi fits a log of up to about 40 MiB; give members 512Mi once the log nears 64 MiB.
 resources:
   requests: { cpu: 10m, memory: 32Mi }
-  limits: { memory: 128Mi }
+  limits: { memory: 256Mi }
 
 nodeSelector: {}
 tolerations: []

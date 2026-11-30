@@ -1,4 +1,4 @@
-{{- if .Values.networkPolicy.enabled }}
+{{- if include "talaan.netpol" . }}
 # Ingress only. Every port (Raft between members included) is open to this release's pods; the HTTP
 # port (API, SCIM, web UI, /metrics, Raft before 0.5) also to networkPolicy.httpFrom; LDAP to
 # networkPolicy.ldapFrom (empty: anywhere).
@@ -19,6 +19,13 @@ spec:
     - from: {{- toYaml . | nindent 8 }}
       ports:
         - { port: http, protocol: TCP }
+    {{- else }}
+    {{- if include "talaan.netpolAuto" . }}
+    # On by default for a cluster: only the Raft port is closed; HTTP stays open to anyone until
+    # networkPolicy.httpFrom lists who may reach it.
+    - ports:
+        - { port: http, protocol: TCP }
+    {{- end }}
     {{- end }}
     - ports:
         - { port: ldap, protocol: TCP }

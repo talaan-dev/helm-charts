@@ -4,6 +4,63 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/).
 
+## Unreleased (talaan-0.6.1, with Talaan 0.5.1)
+
+### Upgrade notes
+- **Web session key under 16 characters:** Talaan 0.5.1 refuses to start when the Secret value that
+  `web.sessionSecretKey` names is under 16 characters, and warns under 32 (0.6.0 refuses under 32). Replace it first,
+  e.g. with `openssl rand -base64 48`.
+- **A cluster without `cluster.raftPort` no longer renders** (Raft in plain HTTP on 8080: password hashes, forwarded
+  passwords, the cluster secret). Set `cluster.raftPort` + `cluster.raftTlsSecret`, or `cluster.insecureRaft=true`
+  for local tests. A release that already runs that layout: set `cluster.legacyRaftOnHttpPort=true` for the upgrade,
+  then move ("Moving a running 0.4 cluster"). The Talaan 0.5.1 binary itself only warns on that layout; 0.6.0
+  refuses it unless `legacy_raft_on_http_port` is set.
+- **`modules.web` with `replicaCount` > 1 needs `web.sessionSecretKey`**, or the render fails: without it each pod
+  signed logins with its own key, and web sessions broke whenever a request reached another pod.
+- **NetworkPolicy turns on for clusters**: a cluster release that relied on the old default (`false`) gets a
+  NetworkPolicy after the upgrade. It closes the Raft port to anything outside the release; HTTP and LDAP stay
+  open until `networkPolicy.httpFrom` / `ldapFrom` are set. To keep it off: `networkPolicy.enabled=false` (a
+  release that already sets it keeps it off). Single servers are unchanged.
+- **`security.requireTlsForBind` turns on with `ldaps.enabled`**: on such a release, clients that bind in plain
+  LDAP fail after the upgrade until they use StartTLS or LDAPS. To keep the old behaviour: pin
+  `security.requireTlsForBind=false`. HTTPS alone (`https.tlsSecret`) leaves it off.
+- **Memory limit 256Mi** (was 128Mi): about 35 MiB at rest, plus 19 MiB per concurrent password check, plus in a
+  cluster about 3x a snapshot while a member installs one. With 4 checks at once, 256Mi fits an event log of up to
+  about 40 MiB; give members 512Mi once it nears 64 MiB (`cluster.maxMessageMib`).
+- **Search limits (image >= 0.5.1), off by default:** set `limits.maxSearchEntries` (recommended 5000),
+  `limits.maxPagedEntries` (50000) and `limits.searchTimeLimitMs` (10000) to bound searches by anyone but the admin
+  (the entries up to the limit, then sizeLimitExceeded / timeLimitExceeded), with sync accounts (Keycloak, Authentik,
+  SSSD) in `limits.exempt`. Talaan 0.6.0 turns them on by default.
+
+### Added
+- Alerts `TalaanPasswordCheckBusy` (password checks turned away for 5 min because the gate was full: LDAP 51 / HTTP
+  429), `TalaanPasswordCheckTimeouts` (checks timing out in the queue for 10 min) and `TalaanForwardedWritesFailing`
+  (a member cannot reach the Raft leader for forwarded writes for 5 min), in deploy/monitoring and the chart's
+  PrometheusRule. The two password-check alerts need Talaan 0.5.1 metrics and never fire on older servers; the
+  forwarding alert needs 0.5.0. (Mia)
+- `limits.maxSearchEntries`, `maxPagedEntries`, `searchTimeLimitMs`, `exempt`, `maxConcurrentHashes`, `hashWaitMs`
+  and `cluster.maxMessageMib` (64), passed to the server for image >= 0.5.1.
+- `cluster.legacyRaftOnHttpPort` (default `false`): keeps the 0.4 layout, only to upgrade a release that already
+  runs it. It can't be combined with `cluster.raftPort` (use `cluster.moveRaftPort` while moving). With image >=
+  0.5.1 it is passed on as `legacy_raft_on_http_port = true`, which silences the server's warning; the traffic stays
+  unencrypted.
+
+### Changed
+- Settings new in 0.6.1 have template defaults, so `helm upgrade --reuse-values` from an older chart (whose values
+  lack them) still renders the server's defaults; CI checks it (`ci/reuse-values-check.sh`). The changed defaults,
+  though, don't apply with `--reuse-values` (the memory limit stays 128Mi, the NetworkPolicy stays off for a
+  cluster, `requireTlsForBind` stays false): upgrade with `-f values.yaml` instead.
+- CI: every rendered config is checked by the release binary of the chart's server version (`ci/config-check.sh`,
+  nine value combinations); a chart tag fails if that version isn't released, so the chart can't get ahead of it
+  (Patrick, Kyle).
+- `serviceMonitor.scheme` (default: https when `https.tlsSecret` is set, else http) and `serviceMonitor.tlsConfig`:
+  a server that serves HTTPS can be scraped (before, the ServiceMonitor always used http).
+- `networkPolicy.enabled` defaults to `null`: on for a cluster (Raft port closed to anything but the release's own
+  pods), off for a single server. `true` keeps the strict policy (HTTP only from the release and `httpFrom`),
+  `false` turns it off. Ingress only.
+- `security.requireTlsForBind` defaults to `null`: on when `ldaps.enabled` (LDAP then has a certificate for LDAPS
+  and StartTLS).
+
 ## talaan-0.6.0 - 2026-11-30 (Talaan 0.5.0)
 
 ### Added
