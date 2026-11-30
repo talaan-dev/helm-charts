@@ -77,7 +77,7 @@ data:
     {{- end }}
     {{- end }}
     {{- if include "talaan.v051" $ }}
-    max_message_mib = {{ int $.Values.cluster.maxMessageMib }}
+    max_message_mib = {{ int ($.Values.cluster.maxMessageMib | default 64) }}
     {{- end }}
     {{- if and $.Values.cluster.legacyRaftOnHttpPort (include "talaan.v051" $) }}
     legacy_raft_on_http_port = true
@@ -111,12 +111,12 @@ data:
     max_connections = {{ .Values.limits.maxConnections }}
     max_connections_per_ip = {{ .Values.limits.maxConnectionsPerIp }}
     {{- if include "talaan.v051" . }}
-    max_search_entries = {{ int .Values.limits.maxSearchEntries }}
-    max_paged_entries = {{ int .Values.limits.maxPagedEntries }}
-    search_time_limit_ms = {{ int .Values.limits.searchTimeLimitMs }}
+    max_search_entries = {{ int (.Values.limits.maxSearchEntries | default 0) }}
+    max_paged_entries = {{ int (.Values.limits.maxPagedEntries | default 0) }}
+    search_time_limit_ms = {{ int (.Values.limits.searchTimeLimitMs | default 0) }}
     exempt = {{ .Values.limits.exempt | default list | toJson }}
-    max_concurrent_hashes = {{ int .Values.limits.maxConcurrentHashes }}
-    hash_wait_ms = {{ int .Values.limits.hashWaitMs }}
+    max_concurrent_hashes = {{ int (.Values.limits.maxConcurrentHashes | default 0) }}
+    hash_wait_ms = {{ int (.Values.limits.hashWaitMs | default 2000) }}
     {{- end }}
 
     [schema]

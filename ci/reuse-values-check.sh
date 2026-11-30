@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# `helm upgrade --reuse-values` from an older chart keeps that chart's values, so keys added since
+# are missing. The render must still give the server's defaults: max_message_mib = 0 would stop
+# every cluster member, hash_wait_ms = 0 would turn every contended login into "busy".
+set -euo pipefail
+c=${CHART:-charts/talaan}
+w=$(mktemp -d); trap 'rm -rf "$w"' EXIT
+helm show values "$c" | python3 -c '
+import sys, yaml
+v = yaml.safe_load(sys.stdin)
+for k in ("maxSearchEntries", "maxPagedEntries", "searchTimeLimitMs", "exempt", "maxConcurrentHashes", "hashWaitMs"):
+    v["limits"].pop(k, None)
+v["cluster"].pop("maxMessageMib", None)
+yaml.safe_dump(v, sys.stdout)' > "$w/old.yaml"
+cl="--set cluster.enabled=true --set replicaCount=3 --set cluster.raftPort=7946 --set cluster.raftTlsSecret=rt"
+# shellcheck disable=SC2086
+r=$(helm template t "$c" -f "$w/old.yaml" $cl --set image.tag=0.5.1)
+for want in "max_message_mib = 64" "hash_wait_ms = 2000" "max_search_entries = 0" "max_concurrent_hashes = 0" 'exempt = []'; do
+  grep -qF "$want" <<<"$r" || { echo "reuse-values render lacks: $want"; exit 1; }
+done
+echo "reuse-values render keeps the server defaults"

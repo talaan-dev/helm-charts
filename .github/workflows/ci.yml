@@ -77,6 +77,7 @@ jobs:
           helm template t $c --set serviceMonitor.enabled=true --set https.tlsSecret=tls | grep -q 'scheme: https$'
           helm template t $c --set serviceMonitor.enabled=true --set https.tlsSecret=tls --set serviceMonitor.tlsConfig.serverName=talaan | grep -q 'serverName: talaan'
           helm template t $c --set image.tag=0.5.1 | grep -q 'max_search_entries = 0'
+          bash ci/reuse-values-check.sh
           refuse "needs web.sessionSecretKey" $cl $sec --set modules.web=true
           r $cl $sec --set modules.web=true --set web.sessionSecretKey=web
           refuse "needs Raft on its own port" $cl --set https.tlsSecret=tls
