@@ -36,6 +36,10 @@ cluster:
   raftCaKey: ca.crt
   # Raft on raftPort WITHOUT TLS: local tests only (password hashes and the cluster secret in clear).
   insecureRaft: false
+  # Image >= 0.5.1: the largest Raft message, in MiB. A late or lagging member gets the whole
+  # event log as one snapshot; past this the leader logs an error and the member stays behind.
+  # Installing a snapshot takes about 3x its size in memory: raise resources.limits.memory with it.
+  maxMessageMib: 64
   # Image >= 0.5.0: a write that reaches a follower is sent to the leader (false: a referral or 503).
   forwardWrites: true
   # Image >= 0.5.0, NEW cluster only: member 1 starts from this copy of an existing server's
@@ -143,6 +147,18 @@ limits:
   burst: 0
   maxConnections: 4096
   maxConnectionsPerIp: 0
+  # Image >= 0.5.1. Searches by anyone but the admin and `exempt` (0 = unlimited): the entries up
+  # to the limit, then sizeLimitExceeded / timeLimitExceeded.
+  maxSearchEntries: 5000
+  maxPagedEntries: 50000
+  searchTimeLimitMs: 10000
+  # DNs and groups the search limits don't apply to (sync accounts: Keycloak, Authentik, SSSD).
+  # Limits only, access rules still apply; keep an exempt group admin-managed.
+  exempt: []
+  # Password checks at once (Argon2id, 19 MiB each; 0 = the CPUs, at most 4), and how long one
+  # waits before "busy" (LDAP 51, HTTP 429).
+  maxConcurrentHashes: 0
+  hashWaitMs: 2000
 
 # Access rules; the built-in ones (users read, users change their own password) stay unless
 # keepDefaultRules is false.
@@ -204,8 +220,10 @@ prometheusRule:
   enabled: false
   labels: {}         # e.g. release: kube-prometheus-stack
 
-# Memory: about 35 MiB at rest plus 19 MiB per password check running at once (Argon2id; at most
-# one per CPU). 256Mi covers 8 concurrent checks with room for search buffers.
+# Memory: about 35 MiB at rest, plus 19 MiB per password check running at once (Argon2id;
+# limits.maxConcurrentHashes, at most 4 by default), plus in a cluster about 3x a snapshot while a
+# member installs one (the whole event log; up to cluster.maxMessageMib). 256Mi fits a log of up to
+# about 50 MiB; give members 512Mi once the log nears 64 MiB.
 resources:
   requests: { cpu: 10m, memory: 32Mi }
   limits: { memory: 256Mi }

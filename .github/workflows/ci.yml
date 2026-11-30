@@ -68,6 +68,10 @@ jobs:
           # HTTPS alone gives LDAP no certificate: binds must not be refused for want of TLS
           helm template t $c --set https.tlsSecret=tls | grep -q 'require_tls_for_bind = false'
           helm template t $c --set ldaps.enabled=true --set ldaps.tlsSecret=tls --set security.requireTlsForBind=false | grep -q 'require_tls_for_bind = false'
+          # [limits] search/hash keys and max_message_mib only for image >= 0.5.1
+          helm template t $c --set image.tag=0.5.1 --set 'limits.exempt={cn=sync\,dc=x}' | grep -q 'exempt = \["cn=sync,dc=x"\]'
+          helm template t $c $cl $sec --set image.tag=0.5.1 | grep -q 'max_message_mib = 64'
+          ! helm template t $c $cl $sec --set image.tag=0.5.0 | grep -qE 'max_message_mib|max_search_entries' || { echo "0.5.0 must not get 0.5.1 keys"; exit 1; }
           refuse "needs web.sessionSecretKey" $cl $sec --set modules.web=true
           r $cl $sec --set modules.web=true --set web.sessionSecretKey=web
           refuse "needs Raft on its own port" $cl --set https.tlsSecret=tls

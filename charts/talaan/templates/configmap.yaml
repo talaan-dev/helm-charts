@@ -76,6 +76,9 @@ data:
     insecure_raft = true
     {{- end }}
     {{- end }}
+    {{- if include "talaan.v051" $ }}
+    max_message_mib = {{ int $.Values.cluster.maxMessageMib }}
+    {{- end }}
     {{- if and $.Values.cluster.legacyRaftOnHttpPort (include "talaan.v051" $) }}
     legacy_raft_on_http_port = true
     {{- end }}
@@ -107,6 +110,14 @@ data:
     burst = {{ .Values.limits.burst | float64 }}
     max_connections = {{ .Values.limits.maxConnections }}
     max_connections_per_ip = {{ .Values.limits.maxConnectionsPerIp }}
+    {{- if include "talaan.v051" . }}
+    max_search_entries = {{ int .Values.limits.maxSearchEntries }}
+    max_paged_entries = {{ int .Values.limits.maxPagedEntries }}
+    search_time_limit_ms = {{ int .Values.limits.searchTimeLimitMs }}
+    exempt = {{ .Values.limits.exempt | default list | toJson }}
+    max_concurrent_hashes = {{ int .Values.limits.maxConcurrentHashes }}
+    hash_wait_ms = {{ int .Values.limits.hashWaitMs }}
+    {{- end }}
 
     [schema]
     enforce = {{ .Values.schema.enforce }}

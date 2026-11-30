@@ -23,9 +23,17 @@ All notable changes to this project are documented here. The format follows
 - **`security.requireTlsForBind` turns on with `ldaps.enabled`**: on such a release, clients that bind in plain
   LDAP fail after the upgrade until they use StartTLS or LDAPS. To keep the old behaviour: pin
   `security.requireTlsForBind=false`. HTTPS alone (`https.tlsSecret`) leaves it off.
-- **Memory limit 256Mi** (was 128Mi): about 35 MiB at rest plus 19 MiB per concurrent password check.
+- **Memory limit 256Mi** (was 128Mi): about 35 MiB at rest, plus 19 MiB per concurrent password check, plus in a
+  cluster about 3x a snapshot while a member installs one. 256Mi fits an event log of up to about 50 MiB; give
+  members 512Mi once it nears 64 MiB (`cluster.maxMessageMib`).
+- **Search limits (image >= 0.5.1):** searches by anyone but the admin return at most `limits.maxSearchEntries`
+  (5000; paged: `limits.maxPagedEntries`, 50000; `limits.searchTimeLimitMs`, 10000), then sizeLimitExceeded /
+  timeLimitExceeded. Put sync accounts (Keycloak, Authentik, SSSD) in `limits.exempt`, or raise the limits (0 =
+  unlimited).
 
 ### Added
+- `limits.maxSearchEntries`, `maxPagedEntries`, `searchTimeLimitMs`, `exempt`, `maxConcurrentHashes`, `hashWaitMs`
+  and `cluster.maxMessageMib` (64), passed to the server for image >= 0.5.1.
 - `cluster.legacyRaftOnHttpPort` (default `false`): keeps the 0.4 layout, only to upgrade a release that already
   runs it. It can't be combined with `cluster.raftPort` (use `cluster.moveRaftPort` while moving). With image
   >= 0.5.1 it is passed on as `legacy_raft_on_http_port = true`, which silences the server's warning.
