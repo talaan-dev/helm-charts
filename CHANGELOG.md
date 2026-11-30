@@ -4,7 +4,7 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/).
 
-## Unreleased (talaan-0.6.0, Talaan 0.5.0)
+## talaan-0.6.0 - 2026-11-30 (Talaan 0.5.0)
 
 ### Added
 - `cluster.raftPort` (image >= 0.5.0): Raft on its own internal port (`raft_listen`, containerPort `raft`), over
