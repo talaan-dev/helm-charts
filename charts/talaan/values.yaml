@@ -16,6 +16,9 @@ cluster:
   enabled: false
   secretKey: cluster-secret   # key in existingSecret, at least 32 characters
   snapshotEvery: 10000
+  # Pod ordinal -> member id, for a pod that replaces a member which lost its data: it must
+  # come back under a NEW id, e.g. {"0": 7}. See the docs: "A member lost its data".
+  ordinalIds: {}
 
 suffix: dc=example,dc=org
 # More naming contexts: another domain, or a child domain under `suffix`.
@@ -44,7 +47,8 @@ web:
   # Key in existingSecret that signs session cookies (48+ random bytes). Set it so sessions
   # survive restarts and work on every pod; unset = a random key per pod.
   sessionSecretKey: ""
-  # Secure cookies; unset = on when https.tlsSecret is set.
+  # Secure cookies; unset = on when https.tlsSecret is set. Set true when an ingress or load
+  # balancer terminates HTTPS in front of Talaan, or the session cookie goes out without Secure.
   secureCookie: null
 
 # Used when modules.mcp is true.
