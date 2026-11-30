@@ -13,12 +13,26 @@ Writes through the Service often reach a follower: LDAP clients get a referral t
 Scaling changes the member list but not the cluster by itself:
 - up:   raise replicaCount, wait for the new pods, then for each new pod N (id N+1):
         kubectl -n {{ .Release.Namespace }} exec {{ $fn }}-0 -- talaan --config /etc/talaan/talaan.toml cluster add <N+1> \
-          --raft-url http://{{ $fn }}-<N>.{{ $fn }}-headless.{{ .Release.Namespace }}.svc:8080 \
+          --raft-url http://{{ $fn }}-<N>.{{ $fn }}-headless.{{ .Release.Namespace }}.svc:{{ include "talaan.raftPort" . }} \
           --ldap-url ldap://{{ $fn }}-<N>.{{ $fn }}-headless.{{ .Release.Namespace }}.svc:3389 \
-          --api-url  http://{{ $fn }}-<N>.{{ $fn }}-headless.{{ .Release.Namespace }}.svc:8080
+          --api-url  {{ include "talaan.apiScheme" . }}://{{ $fn }}-<N>.{{ $fn }}-headless.{{ .Release.Namespace }}.svc:8080
 - down: first `cluster remove <id>` for each member that goes, then lower replicaCount.
 Keep the volumes of removed pods (the chart keeps them): deleting one and scaling up again
 brings back a removed id with empty data, which can make two leaders.
+{{- if .Values.cluster.moveRaftPort }}
+
+MOVING Raft to port {{ int .Values.cluster.raftPort }}: every member now serves Raft on 8080 and {{ int .Values.cluster.raftPort }}.
+When all pods are ready, give each member its new address (any member passes it to the leader):
+{{- range $i := until (int .Values.replicaCount) }}
+{{- $id := add $i 1 }}
+{{- with index ($.Values.cluster.ordinalIds | default dict) (toString $i) }}{{ $id = int . }}{{ end }}
+  kubectl -n {{ $.Release.Namespace }} exec {{ $fn }}-0 -- talaan --config /etc/talaan/talaan.toml cluster move {{ $id }} \
+    --raft-url http://{{ $fn }}-{{ $i }}.{{ $fn }}-headless.{{ $.Release.Namespace }}.svc:{{ int $.Values.cluster.raftPort }}
+{{- end }}
+Check with `cluster status` that every member shows port {{ int .Values.cluster.raftPort }}, then upgrade again with
+cluster.moveRaftPort=false. Closing the old port costs one leader election (writes pause ~1 s).
+Members removed earlier keep their old address; skip them.
+{{- end }}
 {{- else if gt (int .Values.replicaCount) 1 }}
 
 Pod 0 is the primary; send writes to {{ $fn }}-primary. The others are read replicas.

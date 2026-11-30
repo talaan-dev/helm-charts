@@ -26,6 +26,9 @@ spec:
   ports:
     - { name: ldap, port: 3389, targetPort: ldap }
     - { name: http, port: 8080, targetPort: http }
+    {{- if and .Values.cluster.enabled .Values.cluster.raftPort }}
+    - { name: raft, port: {{ int .Values.cluster.raftPort }}, targetPort: raft }
+    {{- end }}
 {{- if and (gt (int .Values.replicaCount) 1) (not .Values.cluster.enabled) }}
 ---
 # The primary only: send writes here (replicas refer clients to it).

@@ -11,6 +11,10 @@ All notable changes to this project are documented here. The format follows
 - `https.tlsSecret`: HTTPS on the HTTP port from a kubernetes.io/tls Secret (e.g. cert-manager); the probes
   switch to HTTPS.
 - `proxy.trusted` / `proxy.headerTimeout`: PROXY protocol from TCP load balancers.
+- `cluster.raftPort` (image >= 0.5.0): Raft on its own internal port (`raft_listen`, containerPort and headless port
+  `raft`, member `raft_url` on it), so a cluster may serve HTTPS (`https.tlsSecret`; refused without it). Members'
+  `api_url` use https when HTTPS is on. `cluster.moveRaftPort` moves a running cluster: Raft on both ports, NOTES
+  print one `talaan cluster move` per member, then upgrade with false (one leader election).
 - `networkPolicy` (off): ingress only. The HTTP port (Raft, API, SCIM, web UI, /metrics) is open to the release's
   pods and `networkPolicy.httpFrom` (add your ingress, gateway and Prometheus); LDAP/LDAPS to `networkPolicy.ldapFrom`
   (empty: anyone). Recommended with `cluster.enabled`.

@@ -18,8 +18,20 @@ and a stray top-level key `dc` appears. Refuse to install a wrong suffix silentl
 {{- if and $.Values.lanService.enabled (has "ldaps" $.Values.lanService.ports) (not $.Values.ldaps.enabled) }}
 {{- fail "lanService.ports lists ldaps but ldaps.enabled is false" }}
 {{- end }}
-{{- if and $.Values.cluster.enabled $.Values.https.tlsSecret }}
-{{- fail "https.tlsSecret cannot be combined with cluster.enabled yet: members talk to each other on the HTTP port, which would then speak only TLS (planned: Raft on its own internal port). Terminate HTTPS at an ingress, or run a single server." }}
+{{- if and $.Values.cluster.enabled $.Values.https.tlsSecret (or (not $.Values.cluster.raftPort) $.Values.cluster.moveRaftPort) }}
+{{- fail "https.tlsSecret with cluster.enabled needs Raft on its own port: set cluster.raftPort (e.g. 7946, image >= 0.5.0), and finish any move first (cluster.moveRaftPort=false). Or terminate HTTPS at an ingress." }}
+{{- end }}
+{{- $tag := $.Values.image.tag | default $.Chart.AppVersion | toString | trimPrefix "v" }}
+{{- if and $.Values.cluster.enabled $.Values.cluster.raftPort (regexMatch "^[0-9]+\\.[0-9]+\\.[0-9]+$" $tag) (semverCompare "<0.5.0" $tag) }}
+{{- fail (printf "cluster.raftPort needs image >= 0.5.0 (this is %s, which rejects raft_listen)" $tag) }}
+{{- end }}
+{{- if and $.Values.cluster.moveRaftPort (not $.Values.cluster.raftPort) }}
+{{- fail "cluster.moveRaftPort needs cluster.raftPort (the port to move to)" }}
+{{- end }}
+{{- with $.Values.cluster.raftPort }}
+{{- if or (lt (int .) 1024) (gt (int .) 65535) (has (int .) (list 3389 3636 8080)) }}
+{{- fail (printf "cluster.raftPort %v: pick an unprivileged port not used by LDAP (3389), LDAPS (3636) or HTTP (8080), e.g. 7946" .) }}
+{{- end }}
 {{- end }}
 {{- range $s := $.Values.additionalSuffixes }}
 {{- if not (contains "=" $s) }}{{ fail (printf "additionalSuffixes entry %q is not a DN" $s) }}{{ end }}

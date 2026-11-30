@@ -54,6 +54,10 @@ data:
     [cluster]
     secret_file = "/etc/talaan/secret/{{ .Values.cluster.secretKey }}"
     snapshot_every = {{ int .Values.cluster.snapshotEvery }}
+    {{- with .Values.cluster.raftPort }}
+    raft_listen = "0.0.0.0:{{ int . }}"
+    raft_on_http_port = {{ $.Values.cluster.moveRaftPort }}
+    {{- end }}
     {{- with .Values.cluster.ordinalIds }}
     # A pod that replaced a member which lost its data runs under a new id.
     [cluster.ordinal_ids]
@@ -66,7 +70,7 @@ data:
     {{- $host := printf "%s-%d.%s-headless.%s.svc" $fn $i $fn $.Release.Namespace }}
     {{- $id := add $i 1 }}
     {{- with index ($.Values.cluster.ordinalIds | default dict) (toString $i) }}{{ $id = int . }}{{ end }}
-    {{ $id }} = { raft_url = "http://{{ $host }}:8080", ldap_url = "ldap://{{ $host }}:3389", api_url = "http://{{ $host }}:8080" }
+    {{ $id }} = { raft_url = "http://{{ $host }}:{{ include "talaan.raftPort" $ }}", ldap_url = "ldap://{{ $host }}:3389", api_url = "{{ include "talaan.apiScheme" $ }}://{{ $host }}:8080" }
     {{- end }}
     {{- end }}
 

@@ -19,6 +19,12 @@ cluster:
   # Pod ordinal -> member id, for a pod that replaces a member which lost its data: it must
   # come back under a NEW id, e.g. {"0": 7}. See the docs: "A member lost its data".
   ordinalIds: {}
+  # Raft on its own internal port (plain HTTP, Bearer cluster secret; image >= 0.5.0). Then the
+  # HTTP port may serve HTTPS (https.tlsSecret). 0 = Raft on the HTTP port, as before 0.5.
+  raftPort: 0
+  # Moving a running 0.4 cluster to raftPort: true serves Raft on both ports; then run the
+  # `talaan cluster move` commands from the NOTES, then upgrade again with false.
+  moveRaftPort: false
 
 suffix: dc=example,dc=org
 # More naming contexts: another domain, or a child domain under `suffix`.

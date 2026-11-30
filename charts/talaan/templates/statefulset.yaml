@@ -74,6 +74,9 @@ spec:
             - { name: ldaps, containerPort: 3636 }
             {{- end }}
             - { name: http, containerPort: 8080 }
+            {{- if and .Values.cluster.enabled .Values.cluster.raftPort }}
+            - { name: raft, containerPort: {{ int .Values.cluster.raftPort }} }
+            {{- end }}
           livenessProbe:
             httpGet: { path: /livez, port: http{{ if .Values.https.tlsSecret }}, scheme: HTTPS{{ end }} }
           readinessProbe:
