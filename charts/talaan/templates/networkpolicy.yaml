@@ -1,0 +1,30 @@
+{{- if .Values.networkPolicy.enabled }}
+# Ingress only. The HTTP port (Raft between members, API, SCIM, web UI, /metrics) is open to this
+# release's pods and to networkPolicy.httpFrom; LDAP to networkPolicy.ldapFrom (empty: anywhere).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "talaan.fullname" . }}
+  labels: {{- include "talaan.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels: {{- include "talaan.selector" . | nindent 6 }}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: {{- include "talaan.selector" . | nindent 14 }}
+    {{- with .Values.networkPolicy.httpFrom }}
+    - from: {{- toYaml . | nindent 8 }}
+      ports:
+        - { port: http, protocol: TCP }
+    {{- end }}
+    - ports:
+        - { port: ldap, protocol: TCP }
+        {{- if .Values.ldaps.enabled }}
+        - { port: ldaps, protocol: TCP }
+        {{- end }}
+      {{- with .Values.networkPolicy.ldapFrom }}
+      from: {{- toYaml . | nindent 8 }}
+      {{- end }}
+{{- end }}
