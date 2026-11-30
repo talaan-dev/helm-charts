@@ -4,7 +4,7 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/).
 
-## Unreleased (talaan-0.6.1, with Talaan 0.5.1)
+## talaan-0.6.1 - 2026-12-01 (Talaan 0.5.1)
 
 ### Upgrade notes
 - **Web session key under 16 characters:** Talaan 0.5.1 refuses to start when the Secret value that
