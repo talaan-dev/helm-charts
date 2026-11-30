@@ -4,6 +4,21 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/).
 
+## talaan-0.6.2 - 2026-12-01 (Talaan 0.5.2)
+
+### Security
+- **Talaan 0.5.2 by default**, a security release: search filters could read every user's password hash
+  ([GHSA-g898-9h32-wpw2](https://github.com/talaan-dev/talaan/security/advisories/GHSA-g898-9h32-wpw2)). Upgrade, then
+  change passwords: accounts with hashes imported from other directories first, then administrator entries and
+  service and bind accounts, then everyone else (the configured admin isn't affected). Release notes:
+  [Talaan 0.5.2](https://github.com/talaan-dev/talaan/releases/tag/v0.5.2).
+
+### Added
+- `acl.adminOnlyAccountState` (image 0.5.2 or later; refused before it): `true` makes locking, unlocking and
+  disabling accounts (including SCIM `active`) the configured admin's, whatever the access rules say. `false` by
+  default keeps 0.5.1's behaviour; Talaan 0.6.0 turns it on. Under `--reuse-values` from an older chart it renders
+  `false`. One value for every pod, so cluster members always agree.
+
 ## talaan-0.6.1 - 2026-12-01 (Talaan 0.5.1)
 
 ### Upgrade notes
