@@ -9,6 +9,10 @@ Raft cluster of {{ .Values.replicaCount }} members. Check it:
 
 Writes through the Service often reach a follower: LDAP clients get a referral to the leader
 (use clients that follow referrals); HTTP and SCIM writes get 503 and must go to the leader.
+{{- if .Values.lanService.enabled }}
+The referral names the leader's in-cluster address, so LAN clients coming in through
+lanService cannot follow it: their writes fail on a follower. Write from inside the cluster.
+{{- end }}
 
 Scaling changes the member list but not the cluster by itself:
 - up:   raise replicaCount, wait for the new pods, then for each new pod N (id N+1):

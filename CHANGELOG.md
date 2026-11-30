@@ -11,7 +11,7 @@ All notable changes to this project are documented here. The format follows
 - `https.tlsSecret`: HTTPS on the HTTP port from a kubernetes.io/tls Secret (e.g. cert-manager); the probes
   switch to HTTPS.
 - `proxy.trusted` / `proxy.headerTimeout`: PROXY protocol from TCP load balancers.
-- `cluster.ordinalIds` with image >= 0.4.2: rendered into its own ConfigMap (`<name>-cluster-ids`, read through
+- `cluster.ordinalIds`: a pod that replaces a member which lost its data gets a new id. With image >= 0.4.2 it is rendered into its own ConfigMap (`<name>-cluster-ids`, read through
   `[cluster] ordinal_ids_file`) that is not part of checksum/config, so mapping a replacement restarts no pod; the
   members list stays the founding one. Older images keep the inline mapping.
 - `networkPolicy` (off): ingress only. The HTTP port (Raft, API, SCIM, web UI, /metrics) is open to the release's
@@ -21,7 +21,6 @@ All notable changes to this project are documented here. The format follows
   listed ports (`ldap`, `ldaps`, `http`; HTTP on 443 when HTTPS is on) and `externalTrafficPolicy: Local`, so the
   real client address reaches per-IP lockout. The HTTP port's /raft, /metrics and API stay off the LAN unless
   `http` is listed.
-- `cluster.ordinalIds`: a pod that replaces a member which lost its data gets a new id.
 - `schema.enforce` and `schema.nestedGroups` (turn on nested groups after an AD or FreeIPA migration).
 
 ### Upgrading from 0.3.x
@@ -30,6 +29,9 @@ All notable changes to this project are documented here. The format follows
   With `--reuse-values`, set `service.type=ClusterIP` and the `lanService` values in the same upgrade.
 - `https.tlsSecret` is refused together with `cluster.enabled` (members talk on the HTTP port); Raft on its own internal port is
   planned for chart 0.6.0 / Talaan 0.5.0. Found in review by Carl.
+- With `cluster.enabled` and `lanService`, LAN LDAP clients cannot follow the referral a follower sends for a
+  write (it names the leader's in-cluster address): write from inside the cluster. Found by lazy-carl; a fix is
+  planned for 0.6.0.
 
 ## talaan-0.4.0 - never published (its changes ship in 0.5.0)
 

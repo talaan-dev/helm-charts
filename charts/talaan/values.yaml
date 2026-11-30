@@ -4,10 +4,10 @@ image:
   pullPolicy: IfNotPresent
 
 # Pod 0 is the primary; pods 1..n-1 are read replicas that follow it (needs an api-token in the secret).
-# With cluster.enabled, all pods are equal Raft members instead (3 or 5).
+# With cluster.enabled, all pods are equal Raft members instead (3, 5 or 7).
 replicaCount: 1
 
-# Raft cluster with automatic failover (image >= 0.3.1). Start it on a NEW release: members
+# Raft cluster with automatic failover (image >= 0.3.1; ordinalIds without restarts >= 0.4.2). Start it on a NEW release: members
 # start from empty data, and podManagementPolicy cannot change on an existing StatefulSet.
 # existingSecret needs admin-password, api-token and cluster-secret (32+ characters each for the
 # last two). Members prefer different nodes; for production set `affinity` to a required rule.
@@ -82,6 +82,9 @@ lanService:
   # Local keeps the client's real address (per-IP lockout works) without PROXY protocol.
   externalTrafficPolicy: Local
   ports: [ldap]               # any of: ldap, ldaps, http (http = web UI, API, SCIM)
+  # With cluster.enabled, LDAP writes that land on a follower get a referral to the leader's
+  # in-cluster name, which LAN clients cannot reach: write from inside the cluster (or via the
+  # API on the leader) until 0.6.0.
 
 # PROXY protocol from TCP load balancers in front of Talaan (CIDRs). Every connection from
 # these addresses MUST carry the header. Image >= 0.4.0.
