@@ -11,6 +11,9 @@ All notable changes to this project are documented here. The format follows
 - `https.tlsSecret`: HTTPS on the HTTP port from a kubernetes.io/tls Secret (e.g. cert-manager); the probes
   switch to HTTPS.
 - `proxy.trusted` / `proxy.headerTimeout`: PROXY protocol from TCP load balancers.
+- `networkPolicy` (off): ingress only. The HTTP port (Raft, API, SCIM, web UI, /metrics) is open to the release's
+  pods and `networkPolicy.httpFrom` (add your ingress, gateway and Prometheus); LDAP/LDAPS to `networkPolicy.ldapFrom`
+  (empty: anyone). Recommended with `cluster.enabled`.
 - `lanService`: a second Service for clients outside Kubernetes (e.g. a LAN-only MetalLB address) with only the
   listed ports (`ldap`, `ldaps`, `http`; HTTP on 443 when HTTPS is on) and `externalTrafficPolicy: Local`, so the
   real client address reaches per-IP lockout. The HTTP port's /raft, /metrics and API stay off the LAN unless

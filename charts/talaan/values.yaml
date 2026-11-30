@@ -135,6 +135,19 @@ service:
   ldapsPort: 636
   httpPort: 8080
 
+# A NetworkPolicy for the pods (ingress only; needs a CNI that enforces it, e.g. Calico or Cilium).
+# Recommended with cluster.enabled: members talk Raft on the HTTP port.
+networkPolicy:
+  enabled: false
+  # Who else may reach the HTTP port (web UI, API, SCIM, /metrics): NetworkPolicy peers. Add your
+  # ingress controller, API gateway and Prometheus here, or they are cut off.
+  httpFrom: []
+  #  - namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: ingress-nginx } }
+  #  - namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: monitoring } }
+  # Who may reach LDAP/LDAPS; empty = anyone (pods, and LAN clients through lanService).
+  ldapFrom: []
+  #  - ipBlock: { cidr: 10.20.20.0/24 }
+
 serviceMonitor:
   enabled: false     # needs the Prometheus Operator CRDs
   interval: 30s
