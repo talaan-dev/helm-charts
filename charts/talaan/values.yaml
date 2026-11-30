@@ -32,6 +32,8 @@ cluster:
   raftCaKey: ca.crt
   # Raft on raftPort WITHOUT TLS: local tests only (password hashes and the cluster secret in clear).
   insecureRaft: false
+  # Image >= 0.5.0: a write that reaches a follower is sent to the leader (false: a referral or 503).
+  forwardWrites: true
   # Moving a running 0.4 cluster to raftPort: true serves Raft on both ports; then run the
   # `talaan cluster move` commands from the NOTES, then upgrade again with false.
   moveRaftPort: false
@@ -95,9 +97,9 @@ lanService:
   # Local keeps the client's real address (per-IP lockout works) without PROXY protocol.
   externalTrafficPolicy: Local
   ports: [ldap]               # any of: ldap, ldaps, http (http = web UI, API, SCIM)
-  # With cluster.enabled, LDAP writes that land on a follower get a referral to the leader's
-  # in-cluster name, which LAN clients cannot reach: write from inside the cluster (or via the
-  # API on the leader) until 0.6.0.
+  # With cluster.enabled and image >= 0.5.0, writes work on any member (cluster.forwardWrites).
+  # Older images: LDAP writes that land on a follower get a referral to the leader's in-cluster
+  # name, which LAN clients cannot reach.
 
 # PROXY protocol from TCP load balancers in front of Talaan (CIDRs). Every connection from
 # these addresses MUST carry the header. Image >= 0.4.0.

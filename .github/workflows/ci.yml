@@ -44,6 +44,8 @@ jobs:
           r $cl $t5 --set cluster.raftPort=7946 --set cluster.raftTlsSecret=rt --set cluster.moveRaftPort=true
           helm template t $c $cl $t5 --set cluster.raftPort=7946 --set https.tlsSecret=tls | grep -q 'raft_url = "https://.*:7946"'
           helm template t $c $cl $t5 --set cluster.raftPort=7946 --set cluster.insecureRaft=true | grep -q 'insecure_raft = true'
+          helm template t $c $cl $t5 | grep -q 'forward_writes = true'
+          ! helm template t $c $cl --set image.tag=0.4.4 | grep -q forward_writes || { echo "0.4.4 must not get forward_writes"; exit 1; }
           refuse "needs Raft on its own port" $cl --set https.tlsSecret=tls
           refuse "serves Raft over TLS" $cl $t5 --set cluster.raftPort=7946
           refuse "needs image >= 0.5.0" $cl --set image.tag=0.4.4 --set cluster.raftPort=7946 --set https.tlsSecret=tls

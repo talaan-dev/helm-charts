@@ -8,6 +8,11 @@ version (e.g. a digest or "latest") is taken as older, which is always safe. */}
 {{- if and .Values.cluster.enabled (regexMatch "^[0-9]+\\.[0-9]+\\.[0-9]+$" $v) (semverCompare ">=0.4.2" $v) }}true{{ end -}}
 {{- end -}}
 {{/* Where members reach each other: the Raft port, or the HTTP port before 0.5. */}}
+{{/* "true" when the image knows Talaan 0.5's [cluster] options (forward_writes). */}}
+{{- define "talaan.v05" -}}
+{{- $v := .Values.image.tag | default .Chart.AppVersion | toString | trimPrefix "v" -}}
+{{- if and (regexMatch "^[0-9]+\\.[0-9]+\\.[0-9]+$" $v) (semverCompare ">=0.5.0" $v) }}true{{ end -}}
+{{- end -}}
 {{- define "talaan.raftPort" -}}
 {{- if .Values.cluster.raftPort }}{{ int .Values.cluster.raftPort }}{{ else }}8080{{ end -}}
 {{- end -}}

@@ -59,6 +59,9 @@ data:
     # Pod ordinal -> new id for replacements, in its own ConfigMap: a change restarts no pod.
     ordinal_ids_file = "/etc/talaan/cluster-ids/cluster-ids.toml"
     {{- end }}
+    {{- if include "talaan.v05" . }}
+    forward_writes = {{ .Values.cluster.forwardWrites }}
+    {{- end }}
     {{- with .Values.cluster.raftPort }}
     # Raft on its own port, for the members only.
     raft_listen = "0.0.0.0:{{ int . }}"
