@@ -15,6 +15,19 @@ All notable changes to this project are documented here. The format follows
 - `cluster.legacyRaftOnHttpPort` (default `false`): keeps the 0.4 layout, only to upgrade a release that already
   runs it. Set it for the upgrade, then move to `raftPort` ("Moving a running 0.4 cluster"). Talaan 0.6.0 refuses
   that layout. It can't be combined with `cluster.raftPort` (use `cluster.moveRaftPort` while moving).
+  With image >= 0.5.1 it is passed on as `legacy_raft_on_http_port = true`, which the server now requires for that
+  layout.
+- **`modules.web` with `replicaCount` > 1 needs `web.sessionSecretKey`**: without it each pod signed logins with its
+  own key, and web sessions broke whenever a request reached another pod. Image >= 0.5.1 also refuses a key shorter
+  than 32 characters.
+
+### Changed (defaults)
+- `networkPolicy.enabled` is `null`: **on for a cluster**, closing the Raft port to anything but the release's own
+  pods (HTTP and LDAP stay open until `httpFrom` / `ldapFrom` are set); off for a single server. `true` keeps the
+  strict policy (HTTP only from the release and `httpFrom`), `false` turns it off. Ingress only.
+- `security.requireTlsForBind` is `null`: **on when the server has a certificate** (`ldaps.enabled` or
+  `https.tlsSecret`). Pin `false` if some LDAP clients still bind without StartTLS/LDAPS.
+- Memory limit 256Mi (was 128Mi): about 35 MiB at rest plus 19 MiB per concurrent password check.
 
 ## talaan-0.6.0 - 2026-11-30 (Talaan 0.5.0)
 

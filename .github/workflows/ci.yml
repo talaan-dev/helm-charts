@@ -55,6 +55,19 @@ jobs:
           refuse "goes in plain HTTP on 8080" $cl
           refuse "goes in plain HTTP on 8080" $cl $t5
           refuse "legacyRaftOnHttpPort is for releases still on the 0.4 layout" $cl $sec $leg
+          # legacy_raft_on_http_port reaches the binary only from image 0.5.1 (older ones reject it)
+          helm template t $c $cl $leg --set image.tag=0.5.1 | grep -q 'legacy_raft_on_http_port = true'
+          ! helm template t $c $cl $leg --set image.tag=0.5.0 | grep -q legacy_raft || { echo "0.5.0 must not get legacy_raft_on_http_port"; exit 1; }
+          # NetworkPolicy: on by default for a cluster (HTTP left open), off for a single server
+          helm template t $c $cl $sec | grep -q 'kind: NetworkPolicy'
+          ! helm template t $c | grep -q 'kind: NetworkPolicy' || { echo "single server: no NetworkPolicy by default"; exit 1; }
+          ! helm template t $c $cl $sec --set networkPolicy.enabled=false | grep -q 'kind: NetworkPolicy' || { echo "networkPolicy.enabled=false must win"; exit 1; }
+          # require_tls_for_bind follows TLS unless pinned
+          helm template t $c --set ldaps.enabled=true --set ldaps.tlsSecret=tls | grep -q 'require_tls_for_bind = true'
+          helm template t $c | grep -q 'require_tls_for_bind = false'
+          helm template t $c --set ldaps.enabled=true --set ldaps.tlsSecret=tls --set security.requireTlsForBind=false | grep -q 'require_tls_for_bind = false'
+          refuse "needs web.sessionSecretKey" $cl $sec --set modules.web=true
+          r $cl $sec --set modules.web=true --set web.sessionSecretKey=web
           refuse "needs Raft on its own port" $cl --set https.tlsSecret=tls
           refuse "serves Raft over TLS" $cl $t5 --set cluster.raftPort=7946
           refuse "needs image >= 0.5.0" $cl --set image.tag=0.4.4 --set cluster.raftPort=7946 --set https.tlsSecret=tls

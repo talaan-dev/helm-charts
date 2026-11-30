@@ -29,7 +29,7 @@ and a stray top-level key `dc` appears. Refuse to install a wrong suffix silentl
 {{- fail "cluster.raftPort serves Raft over TLS: set cluster.raftTlsSecret (or https.tlsSecret). Plain Raft carries password hashes and the cluster secret; only for local tests: cluster.insecureRaft=true" }}
 {{- end }}
 {{- if and $.Values.cluster.enabled (not $.Values.cluster.raftPort) (not $.Values.cluster.legacyRaftOnHttpPort) }}
-{{- fail "cluster.enabled needs Raft on its own port: set cluster.raftPort (e.g. 7946) and cluster.raftTlsSecret, or cluster.insecureRaft=true for local tests only. Without raftPort, Raft (password hashes, the cluster secret) goes in plain HTTP on 8080. Upgrading a release that already runs the 0.4 layout? Set cluster.legacyRaftOnHttpPort=true, then move: https://talaan-dev.github.io/docs/guides/replication.html#moving-a-running-04-cluster" }}
+{{- fail "cluster.enabled needs Raft on its own port: set cluster.raftPort (e.g. 7946), with cluster.raftTlsSecret (or, for local tests only, cluster.insecureRaft=true). Without raftPort, Raft (password hashes, the cluster secret) goes in plain HTTP on 8080. Upgrading a release that already runs the 0.4 layout? Set cluster.legacyRaftOnHttpPort=true, then move: https://talaan-dev.github.io/docs/guides/replication.html#moving-a-running-04-cluster" }}
 {{- end }}
 {{- if and $.Values.cluster.legacyRaftOnHttpPort $.Values.cluster.raftPort }}
 {{- fail "cluster.legacyRaftOnHttpPort is for releases still on the 0.4 layout (no cluster.raftPort); while moving, use cluster.moveRaftPort=true instead" }}
@@ -44,6 +44,9 @@ and a stray top-level key `dc` appears. Refuse to install a wrong suffix silentl
 {{- if or (lt (int .) 1024) (gt (int .) 65535) (has (int .) (list 3389 3636 8080)) }}
 {{- fail (printf "cluster.raftPort %v: pick an unprivileged port not used by LDAP (3389), LDAPS (3636) or HTTP (8080), e.g. 7946" .) }}
 {{- end }}
+{{- end }}
+{{- if and $.Values.modules.web (gt (int $.Values.replicaCount) 1) (not $.Values.web.sessionSecretKey) }}
+{{- fail "modules.web with replicaCount > 1 needs web.sessionSecretKey (a key in existingSecret with at least 32 random characters, e.g. openssl rand -base64 48): without it each pod signs logins with its own key, and web sessions break when a request reaches another pod" }}
 {{- end }}
 {{- range $s := $.Values.additionalSuffixes }}
 {{- if not (contains "=" $s) }}{{ fail (printf "additionalSuffixes entry %q is not a DN" $s) }}{{ end }}

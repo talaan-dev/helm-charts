@@ -76,6 +76,9 @@ data:
     insecure_raft = true
     {{- end }}
     {{- end }}
+    {{- if and $.Values.cluster.legacyRaftOnHttpPort (include "talaan.v051" $) }}
+    legacy_raft_on_http_port = true
+    {{- end }}
     {{- with (not $idsFile) | ternary .Values.cluster.ordinalIds dict }}
     # A pod that replaced a member which lost its data runs under a new id.
     [cluster.ordinal_ids]
@@ -93,7 +96,7 @@ data:
     {{- end }}
 
     [security]
-    require_tls_for_bind = {{ .Values.security.requireTlsForBind }}
+    require_tls_for_bind = {{ include "talaan.requireTlsForBind" . }}
     account_lockout_failures = {{ .Values.security.accountLockoutFailures }}
     account_lockout_seconds = {{ .Values.security.accountLockoutSeconds }}
     ip_lockout_failures = {{ .Values.security.ipLockoutFailures }}

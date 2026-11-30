@@ -13,6 +13,23 @@ version (e.g. a digest or "latest") is taken as older, which is always safe. */}
 {{- $v := .Values.image.tag | default .Chart.AppVersion | toString | trimPrefix "v" -}}
 {{- if and (regexMatch "^[0-9]+\\.[0-9]+\\.[0-9]+$" $v) (semverCompare ">=0.5.0" $v) }}true{{ end -}}
 {{- end -}}
+{{/* "true" when the image knows Talaan 0.5.1's options (legacy_raft_on_http_port). */}}
+{{- define "talaan.v051" -}}
+{{- $v := .Values.image.tag | default .Chart.AppVersion | toString | trimPrefix "v" -}}
+{{- if and (regexMatch "^[0-9]+\\.[0-9]+\\.[0-9]+$" $v) (semverCompare ">=0.5.1" $v) }}true{{ end -}}
+{{- end -}}
+{{/* NetworkPolicy: "true" when rendered. networkPolicy.enabled null (the default) means on for a
+cluster, where it only closes the Raft port to anything but the release's own pods. */}}
+{{- define "talaan.netpol" -}}
+{{- if or (eq (toString .Values.networkPolicy.enabled) "true") (and (kindIs "invalid" .Values.networkPolicy.enabled) .Values.cluster.enabled) }}true{{ end -}}
+{{- end -}}
+{{- define "talaan.netpolAuto" -}}
+{{- if and (kindIs "invalid" .Values.networkPolicy.enabled) .Values.cluster.enabled }}true{{ end -}}
+{{- end -}}
+{{/* require_tls_for_bind: null (the default) = on when this server has a TLS certificate. */}}
+{{- define "talaan.requireTlsForBind" -}}
+{{- if kindIs "invalid" .Values.security.requireTlsForBind }}{{ or .Values.ldaps.enabled (not (empty .Values.https.tlsSecret)) }}{{ else }}{{ .Values.security.requireTlsForBind }}{{ end -}}
+{{- end -}}
 {{- define "talaan.raftPort" -}}
 {{- if .Values.cluster.raftPort }}{{ int .Values.cluster.raftPort }}{{ else }}8080{{ end -}}
 {{- end -}}

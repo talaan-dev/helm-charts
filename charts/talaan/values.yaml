@@ -77,8 +77,9 @@ schema:
 
 # Used when modules.web is true.
 web:
-  # Key in existingSecret that signs session cookies (48+ random bytes). Set it so sessions
-  # survive restarts and work on every pod; unset = a random key per pod.
+  # Key in existingSecret that signs session cookies (at least 32 characters; 48 random bytes
+  # base64-encoded is good). Set it so sessions survive restarts; required with replicaCount > 1.
+  # Image >= 0.5.1 refuses to start with a shorter one.
   sessionSecretKey: ""
   # Secure cookies; unset = on when https.tlsSecret is set. Set true when an ingress or load
   # balancer terminates HTTPS in front of Talaan, or the session cookie goes out without Secure.
@@ -128,7 +129,9 @@ webhooks: []
 #    secretKey: webhook-secret        # key in existingSecret holding the HMAC secret
 
 security:
-  requireTlsForBind: false     # refuse password binds without LDAPS/StartTLS
+  # Refuse password binds without LDAPS/StartTLS. null (default): on when this server has a
+  # certificate (ldaps.enabled or https.tlsSecret).
+  requireTlsForBind: null
   accountLockoutFailures: 5    # failed binds before an account is locked (0 = never)
   accountLockoutSeconds: 300
   ipLockoutFailures: 20        # failed binds before a client address is locked (0 = never)
@@ -169,7 +172,11 @@ service:
 # With lanService listing `http` (the web UI on the LAN), add the LAN to httpFrom, e.g.
 # `- ipBlock: {cidr: 10.20.20.0/24}`, or browsers there are blocked.
 networkPolicy:
-  enabled: false
+  # null (default): on for a cluster, closing the Raft port to anything but this release's pods
+  # (HTTP and LDAP stay open until httpFrom / ldapFrom are set); off for a single server.
+  # true: on, and the HTTP port is reachable only from this release and httpFrom. Ingress only:
+  # egress is not restricted.
+  enabled: null
   # Who else may reach the HTTP port (web UI, API, SCIM, /metrics): NetworkPolicy peers. Add your
   # ingress controller, API gateway and Prometheus here, or they are cut off.
   httpFrom: []
@@ -196,9 +203,11 @@ prometheusRule:
   enabled: false
   labels: {}         # e.g. release: kube-prometheus-stack
 
+# Memory: about 35 MiB at rest plus 19 MiB per password check running at once (Argon2id; at most
+# one per CPU). 256Mi covers 8 concurrent checks with room for search buffers.
 resources:
   requests: { cpu: 10m, memory: 32Mi }
-  limits: { memory: 128Mi }
+  limits: { memory: 256Mi }
 
 nodeSelector: {}
 tolerations: []
