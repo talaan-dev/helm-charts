@@ -74,6 +74,9 @@ spec:
             - { name: ldaps, containerPort: 3636 }
             {{- end }}
             - { name: http, containerPort: 8080 }
+            {{- if and .Values.cluster.enabled .Values.cluster.raftPort }}
+            - { name: raft, containerPort: {{ int .Values.cluster.raftPort }} }
+            {{- end }}
           livenessProbe:
             httpGet: { path: /livez, port: http{{ if .Values.https.tlsSecret }}, scheme: HTTPS{{ end }} }
           readinessProbe:
@@ -96,6 +99,9 @@ spec:
             {{- if .Values.https.tlsSecret }}
             - { name: http-tls, mountPath: /etc/talaan/http-tls, readOnly: true }
             {{- end }}
+            {{- if and .Values.cluster.enabled (include "talaan.raftTlsSecret" .) }}
+            - { name: raft-tls, mountPath: /etc/talaan/raft-tls, readOnly: true }
+            {{- end }}
       volumes:
         - name: config
           configMap: { name: {{ include "talaan.fullname" . }} }
@@ -113,6 +119,10 @@ spec:
         {{- if .Values.https.tlsSecret }}
         - name: http-tls
           secret: { secretName: {{ .Values.https.tlsSecret }}, defaultMode: 0400 }
+        {{- end }}
+        {{- if and .Values.cluster.enabled (include "talaan.raftTlsSecret" .) }}
+        - name: raft-tls
+          secret: { secretName: {{ include "talaan.raftTlsSecret" . }}, defaultMode: 0400 }
         {{- end }}
       {{- with .Values.nodeSelector }}
       nodeSelector: {{- toYaml . | nindent 8 }}

@@ -22,6 +22,19 @@ cluster:
   # With image >= 0.4.2 the mapping lives in its own ConfigMap, so changing it restarts no pod:
   # delete the replaced pod by hand. Older images get it in the config (every pod restarts).
   ordinalIds: {}
+  # Raft on its own internal port (image >= 0.5.0), over TLS: then the HTTP port may serve HTTPS
+  # (https.tlsSecret). 0 = Raft on the HTTP port, as before 0.5 (plain HTTP: avoid).
+  raftPort: 0
+  # The Secret (kubernetes.io/tls) the Raft port serves; default https.tlsSecret. Its certificate
+  # must name "*.<fullname>-headless.<namespace>.svc" (cert-manager: dnsNames).
+  raftTlsSecret: ""
+  # Key in that Secret with the CA members verify each other against ("" = public web roots).
+  raftCaKey: ca.crt
+  # Raft on raftPort WITHOUT TLS: local tests only (password hashes and the cluster secret in clear).
+  insecureRaft: false
+  # Moving a running 0.4 cluster to raftPort: true serves Raft on both ports; then run the
+  # `talaan cluster move` commands from the NOTES, then upgrade again with false.
+  moveRaftPort: false
 
 suffix: dc=example,dc=org
 # More naming contexts: another domain, or a child domain under `suffix`.

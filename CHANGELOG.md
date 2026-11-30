@@ -4,6 +4,22 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/).
 
+## Unreleased (talaan-0.6.0, Talaan 0.5.0)
+
+### Added
+- `cluster.raftPort` (image >= 0.5.0): Raft on its own internal port (`raft_listen`, containerPort `raft`), over
+  TLS with `cluster.raftTlsSecret` (default: `https.tlsSecret`) and the CA from `cluster.raftCaKey` (default
+  `ca.crt`) in that Secret. Members' `raft_url` are `https://` on it, so **a cluster may serve HTTPS**
+  (`https.tlsSecret`). The certificate must name `*.<fullname>-headless.<namespace>.svc`; Talaan refuses to start
+  otherwise and names the missing host (by Carl and Franco).
+- `cluster.moveRaftPort`: moves a running cluster. Raft is served on both ports, the NOTES print one
+  `talaan cluster move` per member, then upgrade again with false (one leader election).
+- `cluster.insecureRaft`: Raft on `raftPort` without TLS, for local tests only.
+
+### Changed
+- The Raft port is not on the ClusterIP Service: members reach each other through the headless names.
+  `networkPolicy` already lets only the release's own pods reach it.
+
 ## talaan-0.5.2 - 2026-11-30 (Talaan 0.4.4)
 
 ### Fixed

@@ -1,6 +1,7 @@
 {{- if .Values.networkPolicy.enabled }}
-# Ingress only. The HTTP port (Raft between members, API, SCIM, web UI, /metrics) is open to this
-# release's pods and to networkPolicy.httpFrom; LDAP to networkPolicy.ldapFrom (empty: anywhere).
+# Ingress only. Every port (Raft between members included) is open to this release's pods; the HTTP
+# port (API, SCIM, web UI, /metrics, Raft before 0.5) also to networkPolicy.httpFrom; LDAP to
+# networkPolicy.ldapFrom (empty: anywhere).
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
