@@ -54,7 +54,12 @@ data:
     [cluster]
     secret_file = "/etc/talaan/secret/{{ .Values.cluster.secretKey }}"
     snapshot_every = {{ int .Values.cluster.snapshotEvery }}
-    {{- with .Values.cluster.ordinalIds }}
+    {{- $idsFile := include "talaan.idsFile" . }}
+    {{- if $idsFile }}
+    # Pod ordinal -> new id for replacements, in its own ConfigMap: a change restarts no pod.
+    ordinal_ids_file = "/etc/talaan/cluster-ids/cluster-ids.toml"
+    {{- end }}
+    {{- with (not $idsFile) | ternary .Values.cluster.ordinalIds dict }}
     # A pod that replaced a member which lost its data runs under a new id.
     [cluster.ordinal_ids]
     {{- range $ord, $id := . }}
@@ -65,7 +70,7 @@ data:
     {{- range $i := until (int .Values.replicaCount) }}
     {{- $host := printf "%s-%d.%s-headless.%s.svc" $fn $i $fn $.Release.Namespace }}
     {{- $id := add $i 1 }}
-    {{- with index ($.Values.cluster.ordinalIds | default dict) (toString $i) }}{{ $id = int . }}{{ end }}
+    {{- if not $idsFile }}{{ with index ($.Values.cluster.ordinalIds | default dict) (toString $i) }}{{ $id = int . }}{{ end }}{{ end }}
     {{ $id }} = { raft_url = "http://{{ $host }}:8080", ldap_url = "ldap://{{ $host }}:3389", api_url = "http://{{ $host }}:8080" }
     {{- end }}
     {{- end }}

@@ -87,6 +87,9 @@ spec:
             - { name: data, mountPath: /var/lib/talaan }
             - { name: config, mountPath: /etc/talaan/talaan.toml, subPath: talaan.toml }
             - { name: secret, mountPath: /etc/talaan/secret, readOnly: true }
+            {{- if include "talaan.idsFile" . }}
+            - { name: cluster-ids, mountPath: /etc/talaan/cluster-ids, readOnly: true }
+            {{- end }}
             {{- if .Values.ldaps.enabled }}
             - { name: tls, mountPath: /etc/talaan/tls, readOnly: true }
             {{- end }}
@@ -98,6 +101,11 @@ spec:
           configMap: { name: {{ include "talaan.fullname" . }} }
         - name: secret
           secret: { secretName: {{ .Values.existingSecret }}, defaultMode: 0400 }
+        {{- if include "talaan.idsFile" . }}
+        # Not in checksum/config: a new mapping applies when that pod is deleted, nowhere else.
+        - name: cluster-ids
+          configMap: { name: {{ include "talaan.fullname" . }}-cluster-ids }
+        {{- end }}
         {{- if .Values.ldaps.enabled }}
         - name: tls
           secret: { secretName: {{ required "ldaps.tlsSecret is required when ldaps.enabled" .Values.ldaps.tlsSecret }}, defaultMode: 0400 }

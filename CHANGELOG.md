@@ -11,6 +11,9 @@ All notable changes to this project are documented here. The format follows
 - `https.tlsSecret`: HTTPS on the HTTP port from a kubernetes.io/tls Secret (e.g. cert-manager); the probes
   switch to HTTPS.
 - `proxy.trusted` / `proxy.headerTimeout`: PROXY protocol from TCP load balancers.
+- `cluster.ordinalIds` with image >= 0.4.2: rendered into its own ConfigMap (`<name>-cluster-ids`, read through
+  `[cluster] ordinal_ids_file`) that is not part of checksum/config, so mapping a replacement restarts no pod; the
+  members list stays the founding one. Older images keep the inline mapping.
 - `networkPolicy` (off): ingress only. The HTTP port (Raft, API, SCIM, web UI, /metrics) is open to the release's
   pods and `networkPolicy.httpFrom` (add your ingress, gateway and Prometheus); LDAP/LDAPS to `networkPolicy.ldapFrom`
   (empty: anyone). Recommended with `cluster.enabled`.
