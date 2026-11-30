@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/).
 
+## talaan-0.5.1 - 2026-11-30 (Talaan 0.4.3)
+
+### Security
+- Talaan 0.4.3 by default: a cluster founder that lost its volume and cannot reach a majority of the members no
+  longer forms a cluster of its own (talaan#12). No value changes; a single server is not affected.
+
 ## talaan-0.5.0 - 2026-11-30 (Talaan 0.4.2)
 
 ### Added
