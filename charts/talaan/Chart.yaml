@@ -2,8 +2,8 @@ apiVersion: v2
 name: talaan
 description: Lightweight LDAPv3 + SCIM directory with a full change history
 type: application
-version: 0.5.1
-appVersion: "0.4.3"
+version: 0.5.2
+appVersion: "0.4.4"
 home: https://github.com/talaan-dev/talaan
 sources: [https://github.com/talaan-dev/talaan]
 keywords: [ldap, scim, directory, identity]
@@ -21,7 +21,7 @@ annotations:
       url: https://github.com/talaan-dev/helm-charts
   artifacthub.io/images: |
     - name: talaan
-      image: ghcr.io/talaan-dev/talaan:0.4.3
+      image: ghcr.io/talaan-dev/talaan:0.4.4
   artifacthub.io/changes: |
-    - kind: security
-      description: "Talaan 0.4.3: a cluster founder that lost its volume and cannot reach a majority of the members no longer forms a cluster of its own"
+    - kind: fixed
+      description: "Talaan 0.4.4: the schema lists every RFC 4519/4524/2307 attribute, so schema-checking clients such as Authentik work again"

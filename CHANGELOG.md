@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/).
 
+## talaan-0.5.2 - 2026-11-30 (Talaan 0.4.4)
+
+### Fixed
+- Talaan 0.4.4 by default: `cn=Subschema` lists every RFC 4519, 4524 and 2307 attribute, so clients that check
+  names against the schema (Authentik) work again. No value changes.
+
 ## talaan-0.5.1 - 2026-11-30 (Talaan 0.4.3)
 
 ### Security
