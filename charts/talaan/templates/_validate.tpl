@@ -57,4 +57,7 @@ and a stray top-level key `dc` appears. Refuse to install a wrong suffix silentl
 {{- range $s := $.Values.additionalSuffixes }}
 {{- if not (contains "=" $s) }}{{ fail (printf "additionalSuffixes entry %q is not a DN" $s) }}{{ end }}
 {{- end }}
+{{- if and .Values.acl.adminOnlyAccountState (not (include "talaan.v052" .)) }}
+{{- fail "acl.adminOnlyAccountState needs image >= 0.5.2 (older images reject the key): raise image.tag or leave it false" }}
+{{- end }}
 {{- end -}}
