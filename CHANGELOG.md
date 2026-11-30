@@ -15,8 +15,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 - `acl.adminOnlyAccountState` (image 0.5.2 or later; refused before it): `true` makes locking, unlocking and
-  disabling accounts (including SCIM `active`) the configured admin's, whatever the access rules say. `false` by
-  default keeps 0.5.1's behaviour; Talaan 0.6.0 turns it on. Under `--reuse-values` from an older chart it renders
+  disabling accounts (including SCIM `active`) the configured admin's, whatever the access rules say; recommended
+  unless a helpdesk unlocks accounts. `false` by default keeps 0.5.1's behaviour; Talaan 0.6.0 turns it on. Under `--reuse-values` from an older chart it renders
   `false`. One value for every pod, so cluster members always agree.
 
 ## talaan-0.6.1 - 2026-12-01 (Talaan 0.5.1)
