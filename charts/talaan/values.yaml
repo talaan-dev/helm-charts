@@ -137,6 +137,8 @@ service:
 
 # A NetworkPolicy for the pods (ingress only; needs a CNI that enforces it, e.g. Calico or Cilium).
 # Recommended with cluster.enabled: members talk Raft on the HTTP port.
+# With lanService listing `http` (the web UI on the LAN), add the LAN to httpFrom, e.g.
+# `- ipBlock: {cidr: 10.20.20.0/24}`, or browsers there are blocked.
 networkPolicy:
   enabled: false
   # Who else may reach the HTTP port (web UI, API, SCIM, /metrics): NetworkPolicy peers. Add your
