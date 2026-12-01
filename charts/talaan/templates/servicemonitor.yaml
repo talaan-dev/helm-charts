@@ -10,7 +10,9 @@ metadata:
     {{- end }}
 spec:
   selector:
-    matchLabels: {{- include "talaan.selector" . | nindent 6 }}
+    matchLabels:
+      {{- include "talaan.selector" . | nindent 6 }}
+      talaan.io/metrics: "true"
   endpoints:
     - port: http
       path: /metrics

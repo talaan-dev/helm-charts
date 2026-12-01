@@ -4,6 +4,14 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Fixed
+- The ServiceMonitor scraped each pod several times: its selector (the common labels) matched every Service with an
+  `http` port (the main one, `-headless`, and `-lan`/`-primary` when rendered), so dashboard sums doubled or
+  tripled. The main Service now carries `talaan.io/metrics: "true"` and the ServiceMonitor selects it alone; a CI
+  check makes sure exactly one Service matches (found by Mia on n1).
+
 ## talaan-0.6.2 - 2026-12-01 (Talaan 0.5.2)
 
 ### Security

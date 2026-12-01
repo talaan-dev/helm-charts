@@ -96,6 +96,10 @@ jobs:
           helm template t $c --set image.tag=0.5.2 --set acl.adminOnlyAccountState=true | grep -q 'admin_only_account_state = true'
           ! helm template t $c --set image.tag=0.5.1 | grep -q admin_only_account_state || { echo "0.5.1 must not get admin_only_account_state"; exit 1; }
           refuse "needs image >= 0.5.2" --set image.tag=0.5.1 --set acl.adminOnlyAccountState=true
+          # The ServiceMonitor matches exactly one Service (all of them share the common labels).
+          n=$(helm template t $c $cl $sec --set lanService.enabled=true --set serviceMonitor.enabled=true \
+            | python3 -c 'import sys,yaml;d=[x for x in yaml.safe_load_all(sys.stdin) if x];sm=[x for x in d if x["kind"]=="ServiceMonitor"][0]["spec"]["selector"]["matchLabels"];print(sum(1 for x in d if x["kind"]=="Service" and all(x["metadata"].get("labels",{}).get(k)==v for k,v in sm.items())))')
+          [ "$n" = 1 ] || { echo "the ServiceMonitor selects $n Services"; exit 1; }
           refuse "moved to lanService" --set service.type=LoadBalancer
           refuse "ldaps.enabled is false" --set lanService.enabled=true --set 'lanService.ports={ldaps}'
 
