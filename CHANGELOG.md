@@ -7,12 +7,18 @@ All notable changes to this project are documented here. The format follows
 ## Unreleased
 
 ### Fixed
+- The ServiceMonitor scraped each pod several times: its selector (the common labels) matched every Service with an
+  `http` port (the main one, `-headless`, and `-lan`/`-primary` when rendered), so dashboard sums doubled or
+  tripled. The main Service now carries `talaan.io/metrics: "true"` and the ServiceMonitor selects it alone; a CI
+  check makes sure exactly one Service matches (found by Mia on n1). After upgrading, summed rates and counters on
+  dashboards drop to their true values (a half or a third of before); alerts on summed rates, such as
+  TalaanBindFailureSpike, now fire at the real rate, which before triggered them at a half or a third of it.
 - **Scaling a cluster no longer restarts its members.** Raising or lowering `replicaCount` changed the member list in
   the config, and with it the pods' `checksum/config`, so every running member restarted one at a time (one leader
   election and a short write pause each), and a `talaan cluster add` sent meanwhile failed (found by Carl's
   late-joiner test). Members read the list only at start-up; after that, membership lives in Raft, so the checksum
-  now leaves the member count out. Any other config change still rolls the pods, and a 3-member cluster's checksum is
-  unchanged, so this upgrade doesn't restart it either.
+  now leaves the member count out; any other config change still rolls the pods. Upgrading to this chart still rolls
+  the pods once (a new Talaan image); after that, scaling the cluster up or down no longer restarts its members.
 
 ## talaan-0.6.2 - 2026-12-01 (Talaan 0.5.2)
 
