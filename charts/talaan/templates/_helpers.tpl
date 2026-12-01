@@ -70,7 +70,9 @@ scheme, port or TLS, ordinal ids, any other value) still changes the checksum an
 */}}
 {{- define "talaan.configChecksum" -}}
 {{- $ctx := . -}}
-{{- if .Values.cluster.enabled -}}
+{{- /* Only a valid member count is pinned: an invalid one renders as is, so it gets its own refusal. */ -}}
+{{- $n := int .Values.replicaCount -}}
+{{- if and .Values.cluster.enabled (ge $n 3) (eq (mod $n 2) 1) -}}
 {{- $values := merge (dict "replicaCount" 3) (deepCopy .Values) -}}
 {{- $ctx = dict "Values" $values "Release" .Release "Chart" .Chart "Template" .Template "Capabilities" .Capabilities "Files" .Files -}}
 {{- end -}}
