@@ -10,7 +10,9 @@ All notable changes to this project are documented here. The format follows
 - The ServiceMonitor scraped each pod several times: its selector (the common labels) matched every Service with an
   `http` port (the main one, `-headless`, and `-lan`/`-primary` when rendered), so dashboard sums doubled or
   tripled. The main Service now carries `talaan.io/metrics: "true"` and the ServiceMonitor selects it alone; a CI
-  check makes sure exactly one Service matches (found by Mia on n1).
+  check makes sure exactly one Service matches (found by Mia on n1). After upgrading, summed rates and counters on
+  dashboards drop to their true values (a half or a third of before); alerts on summed rates, such as
+  TalaanBindFailureSpike, now fire at the real rate, which before triggered them at a half or a third of it.
 
 ## talaan-0.6.2 - 2026-12-01 (Talaan 0.5.2)
 
