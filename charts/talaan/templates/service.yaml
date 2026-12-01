@@ -2,7 +2,11 @@ apiVersion: v1
 kind: Service
 metadata:
   name: {{ include "talaan.fullname" . }}
-  labels: {{- include "talaan.labels" . | nindent 4 }}
+  labels:
+    {{- include "talaan.labels" . | nindent 4 }}
+    # The ServiceMonitor selects this Service alone: every Service carries the common labels,
+    # and matching the headless/primary/LAN ones too scraped each pod several times.
+    talaan.io/metrics: "true"
 spec:
   type: {{ .Values.service.type }}
   selector: {{- include "talaan.selector" . | nindent 4 }}
