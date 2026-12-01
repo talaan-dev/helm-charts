@@ -60,3 +60,19 @@ app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
 app.kubernetes.io/managed-by: {{ .Release.Service }}
 helm.sh/chart: {{ printf "%s-%s" .Chart.Name .Chart.Version }}
 {{- end -}}
+
+{{/*
+checksum/config: the rendered config, but in a cluster with the member list at a fixed size (3),
+so scaling (replicaCount) doesn't restart the running members. They read [cluster.members] only at
+start-up (forming, the lost-founder and replacement checks); after that, membership lives in Raft,
+and a member that restarts later reads the current ConfigMap anyway. Every other change (Raft
+scheme, port or TLS, ordinal ids, any other value) still changes the checksum and rolls the pods.
+*/}}
+{{- define "talaan.configChecksum" -}}
+{{- $ctx := . -}}
+{{- if .Values.cluster.enabled -}}
+{{- $values := merge (dict "replicaCount" 3) (deepCopy .Values) -}}
+{{- $ctx = dict "Values" $values "Release" .Release "Chart" .Chart "Template" .Template "Capabilities" .Capabilities "Files" .Files -}}
+{{- end -}}
+{{- include (print .Template.BasePath "/configmap.yaml") $ctx | sha256sum -}}
+{{- end -}}

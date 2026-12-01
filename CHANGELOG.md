@@ -4,6 +4,16 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Fixed
+- **Scaling a cluster no longer restarts its members.** Raising or lowering `replicaCount` changed the member list in
+  the config, and with it the pods' `checksum/config`, so every running member restarted one at a time (one leader
+  election and a short write pause each), and a `talaan cluster add` sent meanwhile failed (found by Carl's
+  late-joiner test). Members read the list only at start-up; after that, membership lives in Raft, so the checksum
+  now leaves the member count out. Any other config change still rolls the pods, and a 3-member cluster's checksum is
+  unchanged, so this upgrade doesn't restart it either.
+
 ## talaan-0.6.2 - 2026-12-01 (Talaan 0.5.2)
 
 ### Security

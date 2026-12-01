@@ -91,6 +91,17 @@ jobs:
           refuse "needs image >= 0.5.0" $cl --set image.tag=0.4.4 --set cluster.raftPort=7946 --set https.tlsSecret=tls
           refuse "insecureRaft is for cluster.raftPort" $cl $leg --set cluster.insecureRaft=true
           refuse "odd replicaCount" --set cluster.enabled=true --set replicaCount=4
+          # checksum/config: scaling a cluster (replicaCount) must not restart its members, while any
+          # other config change still does; a single server's checksum follows its config as before.
+          sum() { helm template t $c "$@" | grep -m1 'checksum/config:' | awk '{print $2}'; }
+          base=$(sum $cl $sec)
+          [ -n "$base" ] || { echo "no checksum/config"; exit 1; }
+          for n in 5 7; do
+            [ "$(sum $cl $sec --set replicaCount=$n)" = "$base" ] || { echo "replicaCount=$n changes checksum/config"; exit 1; }
+          done
+          [ "$(sum $cl $sec --set limits.maxSearchEntries=5000)" != "$base" ] || { echo "a limits change must roll the pods"; exit 1; }
+          [ "$(sum $cl $sec --set replicaCount=5 --set limits.maxSearchEntries=5000)" != "$base" ] || { echo "a config change while scaling must roll the pods"; exit 1; }
+          [ "$(sum)" != "$(sum --set limits.maxSearchEntries=5000)" ] || { echo "single server: a config change must roll the pod"; exit 1; }
           # [access] admin_only_account_state: rendered from image 0.5.2 (false unless set), refused before it
           helm template t $c --set image.tag=0.5.2 | grep -q 'admin_only_account_state = false'
           helm template t $c --set image.tag=0.5.2 --set acl.adminOnlyAccountState=true | grep -q 'admin_only_account_state = true'
