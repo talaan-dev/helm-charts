@@ -38,7 +38,8 @@ All notable changes to this project are documented here. The format follows
   forward auth refuses a user who must change their password with a 403 (`X-Talaan-Reason:
   password-change-required`), or sends them to `changePasswordUrl` with a 303; nginx `auth_request` can't pass a
   303, so leave it empty there and redirect only the 403s carrying `X-Talaan-Reason: password-change-required` (see
-  the API gateways guide). Talaan refuses a URL that isn't http(s) or a path starting with one `/`.
+  the API gateways guide). The render refuses a URL Talaan would refuse at start-up (not http(s) or a path starting
+  with one `/`, or with spaces), instead of the pods crash-looping.
 
 ### Changed
 - `limits.maxSearchEntries`, `limits.maxPagedEntries`, `limits.searchTimeLimitMs` and `acl.adminOnlyAccountState`

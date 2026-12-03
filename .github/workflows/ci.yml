@@ -138,6 +138,9 @@ jobs:
           helm template t $c --set modules.gateway=true --set image.tag=0.6.0 | grep -q 'allow_pending_password_change = false'
           helm template t $c --set modules.gateway=true --set image.tag=0.6.0 --set gateway.allowPendingPasswordChange=true | grep -q 'allow_pending_password_change = true'
           absent 'change_password_url|allow_pending_password_change' "0.5.x must not get the gateway must-change keys" --set modules.gateway=true --set image.tag=0.5.3 --set gateway.changePasswordUrl=/x
+          # changePasswordUrl is checked like Talaan checks it, so a bad value fails the render, not the pods.
+          refuse "must be an http(s) URL" --set modules.gateway=true --set image.tag=0.6.0 --set gateway.changePasswordUrl=//evil.example/x
+          refuse "must be an http(s) URL" --set modules.gateway=true --set image.tag=0.6.0 --set gateway.changePasswordUrl=id.example.org/x
           refuse "more than half of resources.limits.memory" --set image.tag=0.6.0 --set password.argon2MemoryKib=65536
           helm template t $c --set image.tag=0.6.0 --set password.argon2MemoryKib=65536 --set resources.limits.memory=1Gi | grep -q 'argon2_memory_kib = 65536'
           refuse "not a memory quantity" --set image.tag=0.6.0 --set resources.limits.memory=256MB
