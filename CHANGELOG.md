@@ -8,10 +8,12 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 - `web.ui: tailwind` (Talaan 0.6.0 or later, with `modules.web`): the modern web UI. An initContainer copies its
-  built files from `web.uiImage` (ghcr.io/talaan-dev/talaan-web-tailwind; `tag` required, `digest` optional) into an
+  built files from `web.uiImage` (ghcr.io/talaan-dev/talaan-web-tailwind; `tag` and `digest` required) into an
   emptyDir, which Talaan mounts read-only and serves under `/ui`, with its JSON API under `/ui/api`. `classic` (the
   default) renders none of it. Refused: an unknown `web.ui`, `tailwind` without `modules.web`, with an image older
-  than 0.6.0, or without `web.uiImage.tag`.
+  than 0.6.0, without `web.uiImage.tag`, or without `web.uiImage.digest`: the UI is code your admins' browsers run on
+  the login origin, so it must be pinned; if you override the tag, set the matching digest from the
+  talaan-web-tailwind release (`web.uiImage.allowUnpinned: true` skips this, for testing only).
 
 ## talaan-0.6.3 - 2026-12-01 (Talaan 0.5.3)
 

@@ -69,6 +69,9 @@ and a stray top-level key `dc` appears. Refuse to install a wrong suffix silentl
 {{- if and (include "talaan.tailwind" .) (not (include "talaan.v060" .)) }}
 {{- fail "web.ui=tailwind needs image >= 0.6.0 (older images reject [web] ui): raise image.tag or keep web.ui=classic" }}
 {{- end }}
+{{- if and (include "talaan.tailwind" .) .Values.web.uiImage.tag (not .Values.web.uiImage.digest) (not .Values.web.uiImage.allowUnpinned) }}
+{{- fail "web.uiImage.digest is required with web.ui=tailwind: the UI runs in your admins' browsers, so pin it (sha256:..., from the talaan-web-tailwind release), or set web.uiImage.allowUnpinned=true for testing" }}
+{{- end }}
 {{- if and .Values.web.uiImage.digest (not (regexMatch "^sha256:[0-9a-f]{64}$" (toString .Values.web.uiImage.digest))) }}
 {{- fail "web.uiImage.digest must be sha256: followed by 64 hex characters" }}
 {{- end }}

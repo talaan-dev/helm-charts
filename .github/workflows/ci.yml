@@ -109,9 +109,11 @@ jobs:
           refuse "needs image >= 0.5.2" --set image.tag=0.5.1 --set acl.adminOnlyAccountState=true
           # web.ui=tailwind (image >= 0.6.0): an initContainer copies the UI into an emptyDir that
           # Talaan mounts read-only; [web] ui/assets_dir are rendered; classic renders none of it.
-          tw="--set modules.web=true --set web.ui=tailwind --set web.uiImage.tag=0.1.0 --set image.tag=0.6.0"
+          tw="--set modules.web=true --set web.ui=tailwind --set web.uiImage.tag=0.1.0 --set image.tag=0.6.0 --set web.uiImage.digest=sha256:$(printf '%064d' 9)"
           helm template t $c $tw | grep -q 'assets_dir = "/var/lib/talaan-ui"'
-          helm template t $c $tw | grep -q 'talaan-web-tailwind:0.1.0'
+          helm template t $c $tw | grep -q "talaan-web-tailwind:0.1.0@sha256:$(printf '%064d' 9)"
+          refuse "web.uiImage.digest is required" --set modules.web=true --set web.ui=tailwind --set web.uiImage.tag=0.1.0 --set image.tag=0.6.0
+          helm template t $c --set modules.web=true --set web.ui=tailwind --set web.uiImage.tag=0.1.0 --set image.tag=0.6.0 --set web.uiImage.allowUnpinned=true | grep -q 'talaan-web-tailwind:0.1.0"'
           helm template t $c $tw | grep -q 'mountPath: /var/lib/talaan-ui, readOnly: true'
           ! helm template t $c --set modules.web=true | grep -qE 'web-ui|talaan-ui|assets_dir' || { echo "classic must render no tailwind parts"; exit 1; }
           refuse "web.ui must be classic or tailwind" --set web.ui=fancy

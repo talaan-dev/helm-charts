@@ -99,7 +99,10 @@ web:
   uiImage:
     repository: ghcr.io/talaan-dev/talaan-web-tailwind
     tag: ""      # required with ui: tailwind, e.g. "0.1.0"
-    digest: ""   # optional: pins the image (sha256:...), as image.digest does
+    # Required with tag (sha256:...): the UI is code the browser runs on your login origin, so a
+    # retagged image could script the admin's session. Set allowUnpinned: true only for testing.
+    digest: ""
+    allowUnpinned: false
     pullPolicy: IfNotPresent
 
 # Used when modules.mcp is true.
