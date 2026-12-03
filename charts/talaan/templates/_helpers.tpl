@@ -13,6 +13,19 @@ version (e.g. a digest or "latest") is taken as older, which is always safe. */}
 {{- $v := .Values.image.tag | default .Chart.AppVersion | toString | trimPrefix "v" -}}
 {{- if and (regexMatch "^[0-9]+\\.[0-9]+\\.[0-9]+$" $v) (semverCompare ">=0.5.0" $v) }}true{{ end -}}
 {{- end -}}
+{{/* "true" when the image knows Talaan 0.6.0's options ([web] ui and assets_dir). */}}
+{{- define "talaan.v060" -}}
+{{- $v := .Values.image.tag | default .Chart.AppVersion | toString | trimPrefix "v" -}}
+{{- if and (regexMatch "^[0-9]+\\.[0-9]+\\.[0-9]+$" $v) (semverCompare ">=0.6.0" $v) }}true{{ end -}}
+{{- end -}}
+{{/* "true" when the modern web UI (talaan-web-tailwind) is served. */}}
+{{- define "talaan.tailwind" -}}
+{{- if and .Values.modules.web (eq (include "talaan.webUi" .) "tailwind") }}true{{ end -}}
+{{- end -}}
+{{/* web.ui, "classic" when unset (--reuse-values from a chart before 0.7.0 has no web.ui). */}}
+{{- define "talaan.webUi" -}}
+{{- if kindIs "invalid" .Values.web.ui }}classic{{ else }}{{ .Values.web.ui }}{{ end -}}
+{{- end -}}
 {{/* "true" when the image knows Talaan 0.5.2's options ([access] admin_only_account_state). */}}
 {{- define "talaan.v052" -}}
 {{- $v := .Values.image.tag | default .Chart.AppVersion | toString | trimPrefix "v" -}}

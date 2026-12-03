@@ -78,6 +78,7 @@ jobs:
           helm template t $c --set serviceMonitor.enabled=true --set https.tlsSecret=tls --set serviceMonitor.tlsConfig.serverName=talaan | grep -q 'serverName: talaan'
           helm template t $c --set image.tag=0.5.1 | grep -q 'max_search_entries = 0'
           bash ci/reuse-values-check.sh
+          bash ci/notes-check.sh
           # image.digest pins the image while image.tag still drives the version gates
           d=sha256:$(printf '%064d' 7)
           helm template t $c --set image.tag=0.5.1 --set image.digest=$d | grep -q "talaan:0.5.1@$d"
@@ -107,6 +108,32 @@ jobs:
           helm template t $c --set image.tag=0.5.2 --set acl.adminOnlyAccountState=true | grep -q 'admin_only_account_state = true'
           ! helm template t $c --set image.tag=0.5.1 | grep -q admin_only_account_state || { echo "0.5.1 must not get admin_only_account_state"; exit 1; }
           refuse "needs image >= 0.5.2" --set image.tag=0.5.1 --set acl.adminOnlyAccountState=true
+          # web.ui=tailwind (image >= 0.6.0): an initContainer copies the UI into an emptyDir that
+          # Talaan mounts read-only; [web] ui/assets_dir are rendered; classic renders none of it.
+          tw="--set modules.web=true --set web.ui=tailwind --set web.uiImage.tag=0.1.0 --set image.tag=0.6.0 --set web.uiImage.digest=sha256:$(printf '%064d' 9)"
+          helm template t $c $tw | grep -q 'assets_dir = "/var/lib/talaan-ui"'
+          helm template t $c $tw | grep -q "talaan-web-tailwind:0.1.0@sha256:$(printf '%064d' 9)"
+          refuse "web.uiImage.digest is required" --set modules.web=true --set web.ui=tailwind --set web.uiImage.tag=0.1.0 --set image.tag=0.6.0
+          helm template t $c --set modules.web=true --set web.ui=tailwind --set web.uiImage.tag=0.1.0 --set image.tag=0.6.0 --set web.uiImage.allowUnpinned=true | grep -q 'talaan-web-tailwind:0.1.0"'
+          helm template t $c $tw | grep -q 'mountPath: /var/lib/talaan-ui, readOnly: true'
+          ! helm template t $c --set modules.web=true | grep -qE 'web-ui|talaan-ui|assets_dir' || { echo "classic must render no tailwind parts"; exit 1; }
+          refuse "web.ui must be classic or tailwind" --set web.ui=fancy
+          refuse "needs modules.web=true" --set web.ui=tailwind
+          refuse "needs image >= 0.6.0" --set modules.web=true --set web.ui=tailwind --set web.uiImage.tag=0.1.0 --set image.tag=0.5.3
+          refuse "web.uiImage.tag is required" --set modules.web=true --set web.ui=tailwind --set image.tag=0.6.0
+          refuse "web.uiImage.digest must be sha256" $tw --set web.uiImage.digest=sha256:abc
+          # Login/spray alerts: on the 0.6.0 counter for 0.6.0+, the LDAP bind rule before; no spray rules before 0.6.0.
+          helm template t $c --set prometheusRule.enabled=true --set image.tag=0.6.0 | grep -q 'alert: TalaanSlowPasswordSpray'
+          ! helm template t $c --set prometheusRule.enabled=true --set image.tag=0.5.3 | grep -qE 'TalaanSlowPasswordSpray|talaan_logins_total' || { echo "0.5.x must keep the LDAP-only rules"; exit 1; }
+          bash ci/promtool-check.sh
+          # [password] (0.6.0+): rendered with the server's defaults, absent before; the hash memory check.
+          helm template t $c --set image.tag=0.6.0 --set password.requireClasses=3 | grep -q 'require_classes = 3'
+          ! helm template t $c --set image.tag=0.5.3 | grep -q '\[password\]' || { echo "0.5.x must not get [password]"; exit 1; }
+          refuse "more than half of resources.limits.memory" --set image.tag=0.6.0 --set password.argon2MemoryKib=65536
+          helm template t $c --set image.tag=0.6.0 --set password.argon2MemoryKib=65536 --set resources.limits.memory=1Gi | grep -q 'argon2_memory_kib = 65536'
+          refuse "not a memory quantity" --set image.tag=0.6.0 --set resources.limits.memory=256MB
+          # Any Kubernetes quantity: decimals, Ti/T and up, plain bytes (Carl).
+          for m in 1.5Gi 1Ti 300M 268435456; do helm template t $c --set image.tag=0.6.0 --set resources.limits.memory=$m >/dev/null; done
           # The ServiceMonitor matches exactly one Service (all of them share the common labels).
           n=$(helm template t $c $cl $sec --set lanService.enabled=true --set serviceMonitor.enabled=true \
             | python3 -c 'import sys,yaml;d=[x for x in yaml.safe_load_all(sys.stdin) if x];sm=[x for x in d if x["kind"]=="ServiceMonitor"][0]["spec"]["selector"]["matchLabels"];print(sum(1 for x in d if x["kind"]=="Service" and all(x["metadata"].get("labels",{}).get(k)==v for k,v in sm.items())))')

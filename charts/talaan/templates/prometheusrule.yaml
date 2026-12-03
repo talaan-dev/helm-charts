@@ -8,6 +8,21 @@ metadata:
     {{- with .Values.prometheusRule.labels }}
     {{- toYaml . | nindent 4 }}
     {{- end }}
+{{- $doc := .Files.Get "files/talaan-alerts.yaml" | fromYaml }}
+{{- if include "talaan.v060" . }}
+{{- /* Talaan 0.6.0+ counts every login (talaan_logins_total): failed binds cover HTTP too. */}}
+{{- range $g := $doc.groups }}
+{{- range $r := $g.rules }}
+{{- if eq (toString $r.alert) "TalaanBindFailureSpike" }}
+{{- $_ := set $r "expr" "sum by (instance) (rate(talaan_logins_total{result=\"invalid_credentials\"}[5m])) > 1" }}
+{{- $_ := set $r.annotations "summary" "More than 1 failed login per second on {{ $labels.instance }}" }}
+{{- $_ := set $r.annotations "description" "A client with a wrong password, or someone guessing passwords, over any protocol (talaan_logins_total by protocol shows which)." }}
+{{- end }}
+{{- end }}
+{{- end }}
+{{- $spray := .Files.Get "files/talaan-spray-alerts.yaml" | fromYaml }}
+{{- $_ := set $doc "groups" (concat $doc.groups $spray.groups) }}
+{{- end }}
 spec:
-  {{- .Files.Get "files/talaan-alerts.yaml" | fromYaml | toYaml | nindent 2 }}
+  {{- $doc | toYaml | nindent 2 }}
 {{- end }}

@@ -46,3 +46,22 @@ Members removed earlier keep their old address; skip them.
 
 Pod 0 is the primary; send writes to {{ $fn }}-primary. The others are read replicas.
 {{- end }}
+{{- if include "talaan.v060" . }}
+{{- $l := .Values.limits }}
+{{- $off := list }}
+{{- range $k := list "maxSearchEntries" "maxPagedEntries" "searchTimeLimitMs" }}
+{{- $v := index $l $k }}
+{{- if and (not (kindIs "invalid" $v)) (eq (int $v) 0) }}{{ $off = append $off (printf "limits.%s" $k) }}{{ end }}
+{{- end }}
+{{- if and (not (kindIs "invalid" .Values.acl.adminOnlyAccountState)) (not .Values.acl.adminOnlyAccountState) }}
+{{- $off = append $off "acl.adminOnlyAccountState" }}
+{{- end }}
+{{- if $off }}
+
+WARNING: Talaan 0.6.0's defaults are off for {{ join ", " $off }} (0 / false, as in 0.5.x).
+After `helm upgrade --reuse-values` from chart 0.6.x, that is usually the old chart's values
+carried over. To use 0.6.0's defaults, upgrade with
+  --set {{ range $i, $k := $off }}{{ if $i }},{{ end }}{{ $k }}=null{{ end }}
+or set them explicitly if you mean it.
+{{- end }}
+{{- end }}

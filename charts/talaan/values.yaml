@@ -92,6 +92,18 @@ web:
   # Secure cookies; unset = on when https.tlsSecret is set. Set true when an ingress or load
   # balancer terminates HTTPS in front of Talaan, or the session cookie goes out without Secure.
   secureCookie: null
+  # Which web UI (Talaan 0.6.0+): `classic` (server-rendered pages) or `tailwind`, the modern UI.
+  # tailwind copies its built files from uiImage into an emptyDir (an initContainer) that Talaan
+  # mounts read-only and serves under /ui, with its JSON API under /ui/api.
+  ui: classic
+  uiImage:
+    repository: ghcr.io/talaan-dev/talaan-web-tailwind
+    tag: ""      # required with ui: tailwind, e.g. "0.1.0"
+    # Required with tag (sha256:...): the UI is code the browser runs on your login origin, so a
+    # retagged image could script the admin's session. Set allowUnpinned: true only for testing.
+    digest: ""
+    allowUnpinned: false
+    pullPolicy: IfNotPresent
 
 # Used when modules.mcp is true.
 mcp:
@@ -151,11 +163,11 @@ limits:
   maxConnections: 4096
   maxConnectionsPerIp: 0
   # Image >= 0.5.1. Searches by anyone but the admin and `exempt` (0 = unlimited): the entries up
-  # to the limit, then sizeLimitExceeded / timeLimitExceeded. Off by default in chart 0.6.x
-  # (image 0.6.0 turns them on). Recommended: 5000, 50000, 10000, with sync accounts in exempt.
-  maxSearchEntries: 0
-  maxPagedEntries: 0
-  searchTimeLimitMs: 0
+  # to the limit, then sizeLimitExceeded / timeLimitExceeded. Unset: the image's default (off up to
+  # 0.5.x; 5000, 50000, 10000 from 0.6.0). Put sync accounts in exempt.
+  maxSearchEntries: null
+  maxPagedEntries: null
+  searchTimeLimitMs: null
   # DNs and groups the search limits don't apply to (sync accounts: Keycloak, Authentik, SSSD).
   # Limits only, access rules still apply; keep an exempt group admin-managed.
   exempt: []
@@ -164,14 +176,33 @@ limits:
   maxConcurrentHashes: 0
   hashWaitMs: 2000
 
+# Talaan 0.6.0+: the rules for every new password (lengths in characters), and the Argon2id cost of
+# new hashes, which can only be raised from these defaults. Each password check holds argon2MemoryKib
+# while it runs, up to limits.maxConcurrentHashes at once (0 = the CPUs, at most 4): the render refuses
+# a cost whose checks would take more than half of resources.limits.memory.
+password:
+  minLength: 8
+  maxLength: 1024
+  requireClasses: 0
+  forbidUid: false
+  argon2MemoryKib: 19456
+  argon2Iterations: 2
+  argon2Parallelism: 1
+  # Must change at next login (Talaan 0.6.0+): an account a reset marks (pwdReset: TRUE) may only change
+  # its own password until it does. false keeps pwdReset an ordinary attribute (0.5.x). mustChangeAfterReset
+  # marks every password someone else sets (provisioning included); it needs enforceMustChange.
+  enforceMustChange: true
+  mustChangeAfterReset: false
+
 # Access rules; the built-in ones (users read, users change their own password) stay unless
 # keepDefaultRules is false.
 acl:
   keepDefaultRules: true
   # Talaan 0.5.2+: true = only the configured admin (or the API token) locks, unlocks or disables accounts
   # (talaanLockedUntil, pwdAccountLockedTime, SCIM active), whatever the rules say. Off keeps 0.5.1's behaviour:
-  # a rule that writes those attributes lets its users unlock and disable. Talaan 0.6.0 turns it on by default.
-  adminOnlyAccountState: false
+  # a rule that writes those attributes lets its users unlock and disable. Unset: the image's default
+  # (off up to 0.5.x, on from 0.6.0).
+  adminOnlyAccountState: null
   rules: []
   # - subtree: ou=people,dc=example,dc=org
   #   who: group:cn=helpdesk,ou=groups,dc=example,dc=org

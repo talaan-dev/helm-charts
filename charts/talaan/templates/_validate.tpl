@@ -60,4 +60,39 @@ and a stray top-level key `dc` appears. Refuse to install a wrong suffix silentl
 {{- if and .Values.acl.adminOnlyAccountState (not (include "talaan.v052" .)) }}
 {{- fail "acl.adminOnlyAccountState needs image >= 0.5.2 (older images reject the key): raise image.tag or leave it false" }}
 {{- end }}
+{{- $ui := include "talaan.webUi" . }}
+{{- if not (has $ui (list "classic" "tailwind")) }}
+{{- fail (printf "web.ui must be classic or tailwind, not %q" $ui) }}
+{{- end }}
+{{- if and (eq $ui "tailwind") (not .Values.modules.web) }}
+{{- fail "web.ui=tailwind needs modules.web=true" }}
+{{- end }}
+{{- if and (include "talaan.tailwind" .) (not (include "talaan.v060" .)) }}
+{{- fail "web.ui=tailwind needs image >= 0.6.0 (older images reject [web] ui): raise image.tag or keep web.ui=classic" }}
+{{- end }}
+{{- if and (include "talaan.tailwind" .) .Values.web.uiImage.tag (not .Values.web.uiImage.digest) (not .Values.web.uiImage.allowUnpinned) }}
+{{- fail "web.uiImage.digest is required with web.ui=tailwind: the UI runs in your admins' browsers, so pin it (sha256:..., from the talaan-web-tailwind release), or set web.uiImage.allowUnpinned=true for testing" }}
+{{- end }}
+{{- if and .Values.web.uiImage.digest (not (regexMatch "^sha256:[0-9a-f]{64}$" (toString .Values.web.uiImage.digest))) }}
+{{- fail "web.uiImage.digest must be sha256: followed by 64 hex characters" }}
+{{- end }}
+{{- /* Password checks hold argon2MemoryKib each, up to maxConcurrentHashes (0 = up to 4) at once:
+    refuse a cost that would take more than half the container's memory limit (Kyle). */}}
+{{- $pw := .Values.password | default dict }}
+{{- $lim := (.Values.resources | default dict).limits | default dict }}
+{{- if and (include "talaan.v060" .) $lim.memory }}
+{{- $q := toString $lim.memory }}
+{{- /* A Kubernetes quantity: a decimal number, then a binary (Ki..Ei) or decimal (K..E) suffix or none. */}}
+{{- $num := regexFind "^[0-9]+(\\.[0-9]+)?" $q }}
+{{- $unit := trimPrefix $num $q }}
+{{- $mul := dict "" 1.0 "Ki" 1024.0 "Mi" 1048576.0 "Gi" 1073741824.0 "Ti" 1099511627776.0 "Pi" 1125899906842624.0 "Ei" 1152921504606846976.0 "k" 1e3 "K" 1e3 "M" 1e6 "G" 1e9 "T" 1e12 "P" 1e15 "E" 1e18 }}
+{{- if or (not $num) (not (hasKey $mul $unit)) }}{{ fail (printf "resources.limits.memory %q: not a memory quantity (a number with Ki, Mi, Gi, Ti, or K, M, G, T, or none)" $q) }}{{ end }}
+{{- $bytes := mulf (float64 $num) (get $mul $unit) }}
+{{- $n := int (.Values.limits.maxConcurrentHashes | default 0) }}
+{{- if eq $n 0 }}{{ $n = 4 }}{{ end }}
+{{- $need := mul (int64 ($pw.argon2MemoryKib | default 19456)) 1024 $n }}
+{{- if gt (float64 $need) (divf $bytes 2) }}
+{{- fail (printf "password.argon2MemoryKib %d × %d password checks at once = %d MiB, more than half of resources.limits.memory (%s): raise the limit, lower argon2MemoryKib, or lower limits.maxConcurrentHashes" (int64 ($pw.argon2MemoryKib | default 19456)) $n (div $need 1048576) $q) }}
+{{- end }}
+{{- end }}
 {{- end -}}

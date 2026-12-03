@@ -35,6 +35,10 @@ data:
     {{- if not (kindIs "invalid" .Values.web.secureCookie) }}
     secure_cookie = {{ .Values.web.secureCookie }}
     {{- end }}
+    {{- if include "talaan.tailwind" . }}
+    ui = "tailwind"
+    assets_dir = "/var/lib/talaan-ui"
+    {{- end }}
     {{- end }}
     {{- if .Values.modules.mcp }}
 
@@ -111,12 +115,43 @@ data:
     max_connections = {{ .Values.limits.maxConnections }}
     max_connections_per_ip = {{ .Values.limits.maxConnectionsPerIp }}
     {{- if include "talaan.v051" . }}
-    max_search_entries = {{ if kindIs "invalid" .Values.limits.maxSearchEntries }}0{{ else }}{{ int .Values.limits.maxSearchEntries }}{{ end }}
-    max_paged_entries = {{ if kindIs "invalid" .Values.limits.maxPagedEntries }}0{{ else }}{{ int .Values.limits.maxPagedEntries }}{{ end }}
-    search_time_limit_ms = {{ if kindIs "invalid" .Values.limits.searchTimeLimitMs }}0{{ else }}{{ int .Values.limits.searchTimeLimitMs }}{{ end }}
+    {{- /* unset: the image's default (off up to 0.5.x, on from 0.6.0) */}}
+    {{- if not (kindIs "invalid" .Values.limits.maxSearchEntries) }}
+    max_search_entries = {{ int .Values.limits.maxSearchEntries }}
+    {{- else if not (include "talaan.v060" .) }}
+    max_search_entries = 0
+    {{- end }}
+    {{- /* unset: the image's default (off up to 0.5.x, on from 0.6.0) */}}
+    {{- if not (kindIs "invalid" .Values.limits.maxPagedEntries) }}
+    max_paged_entries = {{ int .Values.limits.maxPagedEntries }}
+    {{- else if not (include "talaan.v060" .) }}
+    max_paged_entries = 0
+    {{- end }}
+    {{- /* unset: the image's default (off up to 0.5.x, on from 0.6.0) */}}
+    {{- if not (kindIs "invalid" .Values.limits.searchTimeLimitMs) }}
+    search_time_limit_ms = {{ int .Values.limits.searchTimeLimitMs }}
+    {{- else if not (include "talaan.v060" .) }}
+    search_time_limit_ms = 0
+    {{- end }}
     exempt = {{ .Values.limits.exempt | default list | toJson }}
     max_concurrent_hashes = {{ if kindIs "invalid" .Values.limits.maxConcurrentHashes }}0{{ else }}{{ int .Values.limits.maxConcurrentHashes }}{{ end }}
     hash_wait_ms = {{ if kindIs "invalid" .Values.limits.hashWaitMs }}2000{{ else }}{{ int .Values.limits.hashWaitMs }}{{ end }}
+    {{- end }}
+    {{- if include "talaan.v060" . }}
+    {{- /* An older chart's values (--reuse-values) have no password: the server's defaults. */}}
+    {{- $pw := .Values.password | default dict }}
+
+    [password]
+    min_length = {{ $pw.minLength | default 8 | int }}
+    max_length = {{ $pw.maxLength | default 1024 | int }}
+    require_classes = {{ $pw.requireClasses | default 0 | int }}
+    forbid_uid = {{ $pw.forbidUid | default false }}
+    argon2_memory_kib = {{ $pw.argon2MemoryKib | default 19456 | int }}
+    argon2_iterations = {{ $pw.argon2Iterations | default 2 | int }}
+    argon2_parallelism = {{ $pw.argon2Parallelism | default 1 | int }}
+    {{- /* `default true` would turn an explicit false into true: unset only */}}
+    enforce_must_change = {{ if kindIs "invalid" $pw.enforceMustChange }}true{{ else }}{{ $pw.enforceMustChange }}{{ end }}
+    must_change_after_reset = {{ $pw.mustChangeAfterReset | default false }}
     {{- end }}
 
     [schema]
@@ -128,8 +163,12 @@ data:
     [access]
     keep_default_rules = {{ .Values.acl.keepDefaultRules }}
     {{- if include "talaan.v052" . }}
-    {{- /* null under --reuse-values from an older chart: false, as in 0.5.1 */}}
+    {{- /* unset (or null under --reuse-values): the image's default, false before 0.6.0 */}}
+    {{- if not (kindIs "invalid" .Values.acl.adminOnlyAccountState) }}
     admin_only_account_state = {{ if .Values.acl.adminOnlyAccountState }}true{{ else }}false{{ end }}
+    {{- else if not (include "talaan.v060" .) }}
+    admin_only_account_state = false
+    {{- end }}
     {{- end }}
 
     [modules]
