@@ -1,0 +1,26 @@
+# promtool unit test for TalaanPasswordChecksSkipped (ci/promtool-check.sh renders the rules for a 0.6.0+ image).
+rule_files: [rules.yml]
+evaluation_interval: 1m
+tests:
+  # Two skipped checks in the hour: the alert fires (no `for`).
+  - interval: 1m
+    input_series:
+      - series: 'talaan_password_checks_skipped_total{namespace="ldap",job="t-talaan",instance="t-0",reason="over_budget"}'
+        values: '0x30 1x10 2x30'
+    alert_rule_test:
+      - eval_time: 65m
+        alertname: TalaanPasswordChecksSkipped
+        exp_alerts:
+          - exp_labels: { severity: warning, namespace: ldap, job: t-talaan }
+            exp_annotations:
+              summary: "Logins fail because a stored password hash is too costly to check, in ldap/t-talaan"
+              description: "2 logins in the last hour hit a stored hash too costly to check (more memory than limits.max_concurrent_hashes × [password] argon2_memory_kib, or over the caps: 1 GiB, t=10, p=16; usually a hash imported from another system). Talaan's log names each account. Raise those settings (and the memory limit with them) or reset those passwords."
+  # Nothing skipped: no alert.
+  - interval: 1m
+    input_series:
+      - series: 'talaan_password_checks_skipped_total{namespace="ldap",job="t-talaan",instance="t-0",reason="over_budget"}'
+        values: '0x70'
+    alert_rule_test:
+      - eval_time: 65m
+        alertname: TalaanPasswordChecksSkipped
+        exp_alerts: []

@@ -28,6 +28,10 @@ All notable changes to this project are documented here. The format follows
   `ldaps`. `alerts.plainLdapBinds.enabled` (off) adds the info alert `TalaanPlainLdapBinds` when any LDAP client
   logged in with a clear-text password in the last hour: the evidence to clear before setting `[security]
   require_tls_for_bind`. Behind a balancer that terminates TLS, binds count as `plain`.
+- Alert `TalaanPasswordChecksSkipped` (warning; Talaan 0.6.0+, with the other login alerts): a login hit a stored
+  hash too costly to check (more memory than `limits.maxConcurrentHashes` × `password.argon2MemoryKib`, or over the
+  caps: 1 GiB, t=10, p=16), so that user can't log in (it looks like a wrong password to them). Talaan's log names
+  the account.
 
 ### Changed
 - `limits.maxSearchEntries`, `limits.maxPagedEntries`, `limits.searchTimeLimitMs` and `acl.adminOnlyAccountState`
