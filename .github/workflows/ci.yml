@@ -29,6 +29,10 @@ jobs:
           # must fail, with this reason
           refuse(){ want="$1"; shift; if out=$(helm template t $c "$@" 2>&1); then echo "rendered: $*"; exit 1; fi
                     grep -q "$want" <<<"$out" || { echo "wrong reason for $*: $out"; exit 1; }; }
+          # A check that something is NOT rendered: the render must succeed first (a failed render
+          # would otherwise make `! … | grep` pass silently).
+          absent(){ pat="$1"; msg="$2"; shift 2; out=$(helm template t $c "$@" 2>&1) || { echo "render failed: $*: $out"; exit 1; }
+                    if grep -qE "$pat" <<<"$out"; then echo "$msg"; exit 1; fi; }
           sec="--set cluster.raftPort=7946 --set cluster.raftTlsSecret=rt"
           leg="--set cluster.legacyRaftOnHttpPort=true"
           r $cl $sec
@@ -49,7 +53,7 @@ jobs:
           helm template t $c $cl $t5 --set cluster.raftPort=7946 --set cluster.insecureRaft=true | grep -q 'insecure_raft = true'
           helm template t $c $cl $t5 $sec | grep -q 'forward_writes = true'
           helm template t $c $cl $t5 $sec --set cluster.seedFrom=/var/lib/talaan/seed/talaan.redb | grep -q 'TALAAN_SEED_FROM'
-          ! helm template t $c $cl $leg --set image.tag=0.4.4 | grep -q forward_writes || { echo "0.4.4 must not get forward_writes"; exit 1; }
+          absent forward_writes "0.4.4 must not get forward_writes" $cl $leg --set image.tag=0.4.4
           # The 0.4 layout only on request (upgrades of existing releases)
           helm template t $c $cl $leg | grep -q 'raft_url = "http://.*:8080"'
           refuse "goes in plain HTTP on 8080" $cl
@@ -57,11 +61,11 @@ jobs:
           refuse "legacyRaftOnHttpPort is for releases still on the 0.4 layout" $cl $sec $leg
           # legacy_raft_on_http_port reaches the binary only from image 0.5.1 (older ones reject it)
           helm template t $c $cl $leg --set image.tag=0.5.1 | grep -q 'legacy_raft_on_http_port = true'
-          ! helm template t $c $cl $leg --set image.tag=0.5.0 | grep -q legacy_raft || { echo "0.5.0 must not get legacy_raft_on_http_port"; exit 1; }
+          absent legacy_raft "0.5.0 must not get legacy_raft_on_http_port" $cl $leg --set image.tag=0.5.0
           # NetworkPolicy: on by default for a cluster (HTTP left open), off for a single server
           helm template t $c $cl $sec | grep -q 'kind: NetworkPolicy'
-          ! helm template t $c | grep -q 'kind: NetworkPolicy' || { echo "single server: no NetworkPolicy by default"; exit 1; }
-          ! helm template t $c $cl $sec --set networkPolicy.enabled=false | grep -q 'kind: NetworkPolicy' || { echo "networkPolicy.enabled=false must win"; exit 1; }
+          absent 'kind: NetworkPolicy' "single server: no NetworkPolicy by default"
+          absent 'kind: NetworkPolicy' "networkPolicy.enabled=false must win" $cl $sec --set networkPolicy.enabled=false
           # require_tls_for_bind follows TLS unless pinned
           helm template t $c --set ldaps.enabled=true --set ldaps.tlsSecret=tls | grep -q 'require_tls_for_bind = true'
           helm template t $c | grep -q 'require_tls_for_bind = false'
@@ -71,7 +75,7 @@ jobs:
           # [limits] search/hash keys and max_message_mib only for image >= 0.5.1
           helm template t $c --set image.tag=0.5.1 --set 'limits.exempt={cn=sync\,dc=x}' | grep -q 'exempt = \["cn=sync,dc=x"\]'
           helm template t $c $cl $sec --set image.tag=0.5.1 | grep -q 'max_message_mib = 64'
-          ! helm template t $c $cl $sec --set image.tag=0.5.0 | grep -qE 'max_message_mib|max_search_entries' || { echo "0.5.0 must not get 0.5.1 keys"; exit 1; }
+          absent 'max_message_mib|max_search_entries' "0.5.0 must not get 0.5.1 keys" $cl $sec --set image.tag=0.5.0
           # ServiceMonitor follows HTTPS, with a tlsConfig when given
           helm template t $c --set serviceMonitor.enabled=true | grep -q 'scheme: http$'
           helm template t $c --set serviceMonitor.enabled=true --set https.tlsSecret=tls | grep -q 'scheme: https$'
@@ -106,7 +110,7 @@ jobs:
           # [access] admin_only_account_state: rendered from image 0.5.2 (false unless set), refused before it
           helm template t $c --set image.tag=0.5.2 | grep -q 'admin_only_account_state = false'
           helm template t $c --set image.tag=0.5.2 --set acl.adminOnlyAccountState=true | grep -q 'admin_only_account_state = true'
-          ! helm template t $c --set image.tag=0.5.1 | grep -q admin_only_account_state || { echo "0.5.1 must not get admin_only_account_state"; exit 1; }
+          absent admin_only_account_state "0.5.1 must not get admin_only_account_state" --set image.tag=0.5.1
           refuse "needs image >= 0.5.2" --set image.tag=0.5.1 --set acl.adminOnlyAccountState=true
           # web.ui=tailwind (image >= 0.6.0): an initContainer copies the UI into an emptyDir that
           # Talaan mounts read-only; [web] ui/assets_dir are rendered; classic renders none of it.
@@ -116,7 +120,7 @@ jobs:
           refuse "web.uiImage.digest is required" --set modules.web=true --set web.ui=tailwind --set web.uiImage.tag=0.1.0 --set image.tag=0.6.0
           helm template t $c --set modules.web=true --set web.ui=tailwind --set web.uiImage.tag=0.1.0 --set image.tag=0.6.0 --set web.uiImage.allowUnpinned=true | grep -q 'talaan-web-tailwind:0.1.0"'
           helm template t $c $tw | grep -q 'mountPath: /var/lib/talaan-ui, readOnly: true'
-          ! helm template t $c --set modules.web=true | grep -qE 'web-ui|talaan-ui|assets_dir' || { echo "classic must render no tailwind parts"; exit 1; }
+          absent 'web-ui|talaan-ui|assets_dir' "classic must render no tailwind parts" --set modules.web=true
           refuse "web.ui must be classic or tailwind" --set web.ui=fancy
           refuse "needs modules.web=true" --set web.ui=tailwind
           refuse "needs image >= 0.6.0" --set modules.web=true --set web.ui=tailwind --set web.uiImage.tag=0.1.0 --set image.tag=0.5.3
@@ -124,11 +128,11 @@ jobs:
           refuse "web.uiImage.digest must be sha256" $tw --set web.uiImage.digest=sha256:abc
           # Login/spray alerts: on the 0.6.0 counter for 0.6.0+, the LDAP bind rule before; no spray rules before 0.6.0.
           helm template t $c --set prometheusRule.enabled=true --set image.tag=0.6.0 | grep -q 'alert: TalaanSlowPasswordSpray'
-          ! helm template t $c --set prometheusRule.enabled=true --set image.tag=0.5.3 | grep -qE 'TalaanSlowPasswordSpray|talaan_logins_total' || { echo "0.5.x must keep the LDAP-only rules"; exit 1; }
+          absent 'TalaanSlowPasswordSpray|talaan_logins_total' "0.5.x must keep the LDAP-only rules" --set prometheusRule.enabled=true --set image.tag=0.5.3
           bash ci/promtool-check.sh
           # [password] (0.6.0+): rendered with the server's defaults, absent before; the hash memory check.
           helm template t $c --set image.tag=0.6.0 --set password.requireClasses=3 | grep -q 'require_classes = 3'
-          ! helm template t $c --set image.tag=0.5.3 | grep -q '\[password\]' || { echo "0.5.x must not get [password]"; exit 1; }
+          absent '\[password\]' "0.5.x must not get [password]" --set image.tag=0.5.3
           refuse "more than half of resources.limits.memory" --set image.tag=0.6.0 --set password.argon2MemoryKib=65536
           helm template t $c --set image.tag=0.6.0 --set password.argon2MemoryKib=65536 --set resources.limits.memory=1Gi | grep -q 'argon2_memory_kib = 65536'
           refuse "not a memory quantity" --set image.tag=0.6.0 --set resources.limits.memory=256MB
