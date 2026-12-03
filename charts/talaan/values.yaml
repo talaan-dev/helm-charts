@@ -266,6 +266,13 @@ prometheusRule:
   enabled: false
   labels: {}         # e.g. release: kube-prometheus-stack
 
+# Opt-in alerts, added to the PrometheusRule above (Talaan 0.6.0+).
+alerts:
+  # Info: successful LDAP binds in clear text in the last hour (no StartTLS or LDAPS), the evidence to clear
+  # before setting [security] require_tls_for_bind. The dashboard's "LDAP logins by transport" panel shows the same.
+  plainLdapBinds:
+    enabled: false
+
 # Memory: about 35 MiB at rest, plus 19 MiB per password check running at once (Argon2id;
 # limits.maxConcurrentHashes, at most 4 by default), plus in a cluster about 3x a snapshot while a
 # member installs one (the whole event log; up to cluster.maxMessageMib). With 4 checks at once,

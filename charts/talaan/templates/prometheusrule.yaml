@@ -22,6 +22,10 @@ metadata:
 {{- end }}
 {{- $spray := .Files.Get "files/talaan-spray-alerts.yaml" | fromYaml }}
 {{- $_ := set $doc "groups" (concat $doc.groups $spray.groups) }}
+{{- if ((.Values.alerts | default dict).plainLdapBinds | default dict).enabled }}
+{{- $transport := .Files.Get "files/talaan-transport-alerts.yaml" | fromYaml }}
+{{- $_ := set $doc "groups" (concat $doc.groups $transport.groups) }}
+{{- end }}
 {{- end }}
 spec:
   {{- $doc | toYaml | nindent 2 }}
