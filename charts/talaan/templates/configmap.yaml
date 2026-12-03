@@ -180,6 +180,13 @@ data:
     [gateway]
     cache_ttl = {{ .Values.gateway.cacheTtl | quote }}
     trusted_proxies = {{ .Values.gateway.trustedProxies | toJson }}
+    {{- if include "talaan.v060" . }}
+    {{- /* Talaan 0.6.0+: a user whose password must change (older images refuse unknown keys) */}}
+    {{- with .Values.gateway.changePasswordUrl }}
+    change_password_url = {{ . | quote }}
+    {{- end }}
+    allow_pending_password_change = {{ .Values.gateway.allowPendingPasswordChange | default false }}
+    {{- end }}
     {{- end }}
     {{- with .Values.acl.rules }}
 
