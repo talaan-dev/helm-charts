@@ -37,7 +37,7 @@ All notable changes to this project are documented here. The format follows
   password-change-required`), or sends them to `changePasswordUrl` with a 303; nginx `auth_request` can't pass a
   303, so leave it empty there and redirect only the 403s carrying `X-Talaan-Reason: password-change-required` (see
   the API gateways guide). The render refuses a URL Talaan would refuse at start-up (not http(s) or a path starting
-  with one `/`), instead of the pods crash-looping.
+  with one `/`, or with spaces), instead of the pods crash-looping.
 
 ### Changed
 - `limits.maxSearchEntries`, `limits.maxPagedEntries`, `limits.searchTimeLimitMs` and `acl.adminOnlyAccountState`
