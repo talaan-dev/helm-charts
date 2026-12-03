@@ -1,0 +1,59 @@
+# promtool unit tests for the login/spray alerts as the chart renders them for a 0.6.0+ image
+# (ci/promtool-check.sh writes rules.yml from `helm template`).
+rule_files: [rules.yml]
+evaluation_interval: 1m
+tests:
+  # 0.2 failed logins/s for an hour: above the spray threshold (0.1/s for 30 min), below the spike (1/s).
+  - interval: 1m
+    input_series:
+      - series: 'talaan_logins_total{instance="t-0",protocol="http",result="invalid_credentials"}'
+        values: '0+12x70'
+    alert_rule_test:
+      - eval_time: 65m
+        alertname: TalaanSlowPasswordSpray
+        exp_alerts:
+          - exp_labels: { severity: warning, instance: t-0 }
+            exp_annotations:
+              summary: "Failed logins have stayed above 1 per 10 s for 30 minutes on t-0"
+              description: "A slow password spray across accounts (under the per-account lockout), or a client with a wrong password. talaan_logins_total by protocol shows which path; Talaan's logs show the accounts and addresses."
+      - eval_time: 65m
+        alertname: TalaanBindFailureSpike
+        exp_alerts: []
+  # 2 failed logins/s, split over ldap and http: the spike fires (summed across protocols).
+  - interval: 1m
+    input_series:
+      - series: 'talaan_logins_total{instance="t-0",protocol="ldap",result="invalid_credentials"}'
+        values: '0+60x20'
+      - series: 'talaan_logins_total{instance="t-0",protocol="http",result="invalid_credentials"}'
+        values: '0+60x20'
+      - series: 'talaan_logins_total{instance="t-0",protocol="http",result="success"}'
+        values: '0+600x20'
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: TalaanBindFailureSpike
+        exp_alerts:
+          - exp_labels: { severity: warning, instance: t-0 }
+            exp_annotations:
+              summary: "More than 1 failed login per second on t-0"
+              description: "A client with a wrong password, or someone guessing passwords, over any protocol (talaan_logins_total by protocol shows which)."
+  # Successful logins alone never fire either rule.
+  - interval: 1m
+    input_series:
+      - series: 'talaan_logins_total{instance="t-0",protocol="ldap",result="success"}'
+        values: '0+600x70'
+    alert_rule_test:
+      - { eval_time: 65m, alertname: TalaanSlowPasswordSpray, exp_alerts: [] }
+      - { eval_time: 65m, alertname: TalaanBindFailureSpike, exp_alerts: [] }
+  # One address locked out: TalaanIpLocked fires at once (no `for`).
+  - interval: 1m
+    input_series:
+      - series: 'talaan_throttled_total{instance="t-0",protocol="bind",reason="ip_locked"}'
+        values: '0 0 1 1 1'
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: TalaanIpLocked
+        exp_alerts:
+          - exp_labels: { severity: warning, instance: t-0 }
+            exp_annotations:
+              summary: "A client address was locked out after repeated failed logins on t-0"
+              description: "ip_lockout_failures failed logins from one address. Spraying from one address trips this before any account lockout."
