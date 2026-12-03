@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## Unreleased
 
+## talaan-0.7.0 - 2026-12-04 (Talaan 0.6.0)
+
 ### Added
 - `web.ui: tailwind` (Talaan 0.6.0 or later, with `modules.web`): the modern web UI. An initContainer copies its
   built files from `web.uiImage` (ghcr.io/talaan-dev/talaan-web-tailwind; `tag` and `digest` required) into an
