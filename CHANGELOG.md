@@ -29,6 +29,8 @@ All notable changes to this project are documented here. The format follows
   default to unset: the image's default applies (off up to Talaan 0.5.x; with 0.6.0, search limits 5000 / 50000 /
   10000 ms and only the admin locks, unlocks or disables accounts). Set them to keep 0.5.x's behaviour (`0`,
   `false`). Under `helm upgrade --reuse-values`, values stored by an older chart (`0`, `false`) stay as they were.
+  With a 0.6.0 image, the install notes warn when any of them is still `0` or `false`, and give the `--set …=null`
+  that restores the defaults.
 
 ## talaan-0.6.3 - 2026-12-01 (Talaan 0.5.3)
 
