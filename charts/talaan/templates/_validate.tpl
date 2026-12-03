@@ -97,10 +97,10 @@ and a stray top-level key `dc` appears. Refuse to install a wrong suffix silentl
 {{- end }}
 {{- /* gateway.changePasswordUrl: what Talaan accepts (config.rs), so a bad value fails the render instead of
     crash-looping the pods: an http(s) URL, or a path with a single leading / (not //host or /\host:
-    protocol-relative, another site), with no spaces or control characters. */}}
+    protocol-relative, another site), with no spaces or control characters (Unicode ones too, as Rust's checks). */}}
 {{- with (.Values.gateway | default dict).changePasswordUrl }}
 {{- $u := toString . }}
-{{- if or (not (regexMatch `^(https?://|/([^/\\]|$))` $u)) (regexMatch `[\s[:cntrl:]]` $u) }}
+{{- if or (not (regexMatch `^(https?://|/([^/\\]|$))` $u)) (regexMatch `[\s\p{Z}\p{Cc}]` $u) }}
 {{- fail (printf "gateway.changePasswordUrl %q: must be an http(s) URL or a path starting with a single /, without spaces" $u) }}
 {{- end }}
 {{- end }}
