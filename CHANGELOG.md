@@ -16,7 +16,7 @@ All notable changes to this project are documented here. The format follows
   talaan-web-tailwind release (`web.uiImage.allowUnpinned: true` skips this, for testing only).
 - Login alerts for Talaan 0.6.0+ (its `talaan_logins_total` counts every login, over any protocol):
   `TalaanBindFailureSpike` uses it, so failed logins over HTTP count too, not only LDAP binds; new
-  `TalaanSlowPasswordSpray` (failed logins above 1 per 10 s for 30 minutes: a slow spray under the per-account
+  `TalaanSlowPasswordSpray` (failed logins above 1 per 10 s for 30 minutes across all members: a slow spray under the per-account
   lockout) and `TalaanIpLocked` (an address locked out after repeated failures). With an older image the rules are
   as before. promtool unit tests in CI.
 
