@@ -35,6 +35,10 @@ data:
     {{- if not (kindIs "invalid" .Values.web.secureCookie) }}
     secure_cookie = {{ .Values.web.secureCookie }}
     {{- end }}
+    {{- if include "talaan.tailwind" . }}
+    ui = "tailwind"
+    assets_dir = "/var/lib/talaan-ui"
+    {{- end }}
     {{- end }}
     {{- if .Values.modules.mcp }}
 

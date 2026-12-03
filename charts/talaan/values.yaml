@@ -92,6 +92,15 @@ web:
   # Secure cookies; unset = on when https.tlsSecret is set. Set true when an ingress or load
   # balancer terminates HTTPS in front of Talaan, or the session cookie goes out without Secure.
   secureCookie: null
+  # Which web UI (Talaan 0.6.0+): `classic` (server-rendered pages) or `tailwind`, the modern UI.
+  # tailwind copies its built files from uiImage into an emptyDir (an initContainer) that Talaan
+  # mounts read-only and serves under /ui, with its JSON API under /ui/api.
+  ui: classic
+  uiImage:
+    repository: ghcr.io/talaan-dev/talaan-web-tailwind
+    tag: ""      # required with ui: tailwind, e.g. "0.1.0"
+    digest: ""   # optional: pins the image (sha256:...), as image.digest does
+    pullPolicy: IfNotPresent
 
 # Used when modules.mcp is true.
 mcp:

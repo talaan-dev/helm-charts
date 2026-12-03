@@ -30,6 +30,20 @@ spec:
         runAsGroup: 65532
         fsGroup: 65532
         seccompProfile: { type: RuntimeDefault }
+      {{- if include "talaan.tailwind" . }}
+      # The modern UI's built files, copied once into an emptyDir; it runs no server.
+      initContainers:
+        - name: web-ui
+          image: "{{ .Values.web.uiImage.repository }}:{{ required "web.uiImage.tag is required with web.ui=tailwind" .Values.web.uiImage.tag }}{{ with .Values.web.uiImage.digest }}@{{ . }}{{ end }}"
+          imagePullPolicy: {{ .Values.web.uiImage.pullPolicy }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+          resources: { requests: { cpu: 10m, memory: 16Mi }, limits: { memory: 64Mi } }
+          volumeMounts:
+            - { name: web-ui, mountPath: /assets }
+      {{- end }}
       containers:
         - name: talaan
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}{{ with .Values.image.digest }}@{{ . }}{{ end }}"
@@ -106,6 +120,10 @@ spec:
             {{- if and .Values.cluster.enabled (include "talaan.raftTlsSecret" .) }}
             - { name: raft-tls, mountPath: /etc/talaan/raft-tls, readOnly: true }
             {{- end }}
+            {{- if include "talaan.tailwind" . }}
+            # Served as is (symlinks and dotfiles too), so read-only: only the initContainer writes it.
+            - { name: web-ui, mountPath: /var/lib/talaan-ui, readOnly: true }
+            {{- end }}
       volumes:
         - name: config
           configMap: { name: {{ include "talaan.fullname" . }} }
@@ -127,6 +145,10 @@ spec:
         {{- if and .Values.cluster.enabled (include "talaan.raftTlsSecret" .) }}
         - name: raft-tls
           secret: { secretName: {{ include "talaan.raftTlsSecret" . }}, defaultMode: 0400 }
+        {{- end }}
+        {{- if include "talaan.tailwind" . }}
+        - name: web-ui
+          emptyDir: { sizeLimit: 64Mi }
         {{- end }}
       {{- with .Values.nodeSelector }}
       nodeSelector: {{- toYaml . | nindent 8 }}

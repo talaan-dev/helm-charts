@@ -4,6 +4,15 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Added
+- `web.ui: tailwind` (Talaan 0.6.0 or later, with `modules.web`): the modern web UI. An initContainer copies its
+  built files from `web.uiImage` (ghcr.io/talaan-dev/talaan-web-tailwind; `tag` required, `digest` optional) into an
+  emptyDir, which Talaan mounts read-only and serves under `/ui`, with its JSON API under `/ui/api`. `classic` (the
+  default) renders none of it. Refused: an unknown `web.ui`, `tailwind` without `modules.web`, with an image older
+  than 0.6.0, or without `web.uiImage.tag`.
+
 ## talaan-0.6.3 - 2026-12-01 (Talaan 0.5.3)
 
 ### Changed
