@@ -188,6 +188,11 @@ password:
   argon2MemoryKib: 19456
   argon2Iterations: 2
   argon2Parallelism: 1
+  # Must change at next login (Talaan 0.6.0+): an account a reset marks (pwdReset: TRUE) may only change
+  # its own password until it does. false keeps pwdReset an ordinary attribute (0.5.x). mustChangeAfterReset
+  # marks every password someone else sets (provisioning included); it needs enforceMustChange.
+  enforceMustChange: true
+  mustChangeAfterReset: false
 
 # Access rules; the built-in ones (users read, users change their own password) stay unless
 # keepDefaultRules is false.

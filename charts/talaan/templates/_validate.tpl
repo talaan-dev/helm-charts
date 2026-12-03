@@ -82,15 +82,16 @@ and a stray top-level key `dc` appears. Refuse to install a wrong suffix silentl
 {{- $lim := (.Values.resources | default dict).limits | default dict }}
 {{- if and (include "talaan.v060" .) $lim.memory }}
 {{- $q := toString $lim.memory }}
-{{- $num := regexFind "^[0-9]+" $q | int64 }}
-{{- $unit := trimPrefix (toString $num) $q }}
-{{- $mul := dict "" 1 "Ki" 1024 "Mi" 1048576 "Gi" 1073741824 "K" 1000 "M" 1000000 "G" 1000000000 }}
-{{- if not (hasKey $mul $unit) }}{{ fail (printf "resources.limits.memory %q: use Ki, Mi or Gi (or K, M, G)" $q) }}{{ end }}
-{{- $bytes := mul $num (get $mul $unit) }}
+{{- /* A Kubernetes quantity: a decimal number, then a binary (Ki..Ei) or decimal (K..E) suffix or none. */}}
+{{- $num := regexFind "^[0-9]+(\\.[0-9]+)?" $q }}
+{{- $unit := trimPrefix $num $q }}
+{{- $mul := dict "" 1.0 "Ki" 1024.0 "Mi" 1048576.0 "Gi" 1073741824.0 "Ti" 1099511627776.0 "Pi" 1125899906842624.0 "Ei" 1152921504606846976.0 "k" 1e3 "K" 1e3 "M" 1e6 "G" 1e9 "T" 1e12 "P" 1e15 "E" 1e18 }}
+{{- if or (not $num) (not (hasKey $mul $unit)) }}{{ fail (printf "resources.limits.memory %q: not a memory quantity (a number with Ki, Mi, Gi, Ti, or K, M, G, T, or none)" $q) }}{{ end }}
+{{- $bytes := mulf (float64 $num) (get $mul $unit) }}
 {{- $n := int (.Values.limits.maxConcurrentHashes | default 0) }}
 {{- if eq $n 0 }}{{ $n = 4 }}{{ end }}
 {{- $need := mul (int64 ($pw.argon2MemoryKib | default 19456)) 1024 $n }}
-{{- if gt $need (div $bytes 2) }}
+{{- if gt (float64 $need) (divf $bytes 2) }}
 {{- fail (printf "password.argon2MemoryKib %d × %d password checks at once = %d MiB, more than half of resources.limits.memory (%s): raise the limit, lower argon2MemoryKib, or lower limits.maxConcurrentHashes" (int64 ($pw.argon2MemoryKib | default 19456)) $n (div $need 1048576) $q) }}
 {{- end }}
 {{- end }}

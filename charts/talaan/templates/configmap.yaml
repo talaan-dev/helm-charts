@@ -149,6 +149,9 @@ data:
     argon2_memory_kib = {{ $pw.argon2MemoryKib | default 19456 | int }}
     argon2_iterations = {{ $pw.argon2Iterations | default 2 | int }}
     argon2_parallelism = {{ $pw.argon2Parallelism | default 1 | int }}
+    {{- /* `default true` would turn an explicit false into true: unset only */}}
+    enforce_must_change = {{ if kindIs "invalid" $pw.enforceMustChange }}true{{ else }}{{ $pw.enforceMustChange }}{{ end }}
+    must_change_after_reset = {{ $pw.mustChangeAfterReset | default false }}
     {{- end }}
 
     [schema]

@@ -21,8 +21,9 @@ All notable changes to this project are documented here. The format follows
   the rules are as before. promtool unit tests in CI.
 - `password.*` (Talaan 0.6.0+; ignored with an older image): `minLength`, `maxLength`, `requireClasses`, `forbidUid`
   for every new password, and `argon2MemoryKib`, `argon2Iterations`, `argon2Parallelism` for new hashes (at least
-  the defaults). The render refuses a cost whose password checks (`argon2MemoryKib` × `limits.maxConcurrentHashes`,
-  4 when 0) would take more than half of `resources.limits.memory`: raise the limit with the cost.
+  the defaults). `enforceMustChange` (true) and `mustChangeAfterReset` (false): must change at next login after a
+  reset. The render refuses a cost whose password checks (`argon2MemoryKib` × `limits.maxConcurrentHashes`, 4 when
+  0) would take more than half of `resources.limits.memory`: raise the limit with the cost.
 
 ### Changed
 - `limits.maxSearchEntries`, `limits.maxPagedEntries`, `limits.searchTimeLimitMs` and `acl.adminOnlyAccountState`
