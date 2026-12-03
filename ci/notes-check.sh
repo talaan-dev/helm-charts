@@ -12,10 +12,12 @@ printf 'apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: notes\ndata:\n  note
 notes() { helm template t "$tmp/c" --set suffix=dc=x --show-only templates/zz-notes.yaml "$@"; }
 fail() { echo "notes-check: $*" >&2; exit 1; }
 
-notes --set image.tag=0.6.0 | grep -q WARNING && fail "warning with 0.6.0's defaults"
+out=$(notes --set image.tag=0.6.0) || fail "render failed (0.6.0 defaults)"
+if grep -q WARNING <<<"$out"; then fail "warning with 0.6.0's defaults"; fi
 out=$(notes --set image.tag=0.6.0 --set limits.maxSearchEntries=0 --set acl.adminOnlyAccountState=false)
 grep -q 'WARNING' <<<"$out" || fail "no warning for 0 / false on a 0.6.0 image"
 grep -q -- '--set limits.maxSearchEntries=null,acl.adminOnlyAccountState=null' <<<"$out" \
   || fail "the warning doesn't give the --set fix for exactly those keys"
-notes --set image.tag=0.5.3 --set limits.maxSearchEntries=0 | grep -q WARNING && fail "warning with a 0.5.x image"
+out=$(notes --set image.tag=0.5.3 --set limits.maxSearchEntries=0) || fail "render failed (0.5.3)"
+if grep -q WARNING <<<"$out"; then fail "warning with a 0.5.x image"; fi
 echo "NOTES warns only for 0.5.x values on a 0.6.0+ image"
