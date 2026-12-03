@@ -24,6 +24,10 @@ All notable changes to this project are documented here. The format follows
   the defaults). `enforceMustChange` (true) and `mustChangeAfterReset` (false): must change at next login after a
   reset. The render refuses a cost whose password checks (`argon2MemoryKib` × `limits.maxConcurrentHashes`, 4 when
   0) would take more than half of `resources.limits.memory`: raise the limit with the cost.
+- Dashboard: "LDAP logins by transport" (Talaan 0.6.0+): successful binds per second as `plain`, `starttls` or
+  `ldaps`. `alerts.plainLdapBinds.enabled` (off) adds the info alert `TalaanPlainLdapBinds` when any LDAP client
+  logged in with a clear-text password in the last hour: the evidence to clear before setting `[security]
+  require_tls_for_bind`. Behind a balancer that terminates TLS, binds count as `plain`.
 
 ### Changed
 - `limits.maxSearchEntries`, `limits.maxPagedEntries`, `limits.searchTimeLimitMs` and `acl.adminOnlyAccountState`

@@ -1,0 +1,31 @@
+# promtool unit tests for the opt-in TalaanPlainLdapBinds (alerts.plainLdapBinds.enabled; ci/promtool-check.sh
+# renders it).
+rule_files: [rules.yml]
+evaluation_interval: 1m
+tests:
+  # One successful plain LDAP bind a minute: 60 in the last hour, so the info alert fires (no `for`).
+  - interval: 1m
+    input_series:
+      - series: 'talaan_logins_total{namespace="ldap",job="t-talaan",instance="t-0",protocol="ldap",result="success",transport="plain"}'
+        values: '0+1x70'
+    alert_rule_test:
+      - eval_time: 65m
+        alertname: TalaanPlainLdapBinds
+        exp_alerts:
+          - exp_labels: { severity: info, namespace: ldap, job: t-talaan }
+            exp_annotations:
+              summary: "LDAP clients log in with clear-text passwords"
+              description: "60 successful LDAP binds in the last hour came in plain (no StartTLS or LDAPS). Find the clients (the server log names the peer) and move them to LDAPS or StartTLS before setting [security] require_tls_for_bind. Behind a balancer that terminates TLS, binds count as plain."
+  # Only encrypted binds, and failed plain ones (a wrong password isn't a working client): no alert.
+  - interval: 1m
+    input_series:
+      - series: 'talaan_logins_total{namespace="ldap",job="t-talaan",instance="t-0",protocol="ldap",result="success",transport="starttls"}'
+        values: '0+5x70'
+      - series: 'talaan_logins_total{namespace="ldap",job="t-talaan",instance="t-0",protocol="ldap",result="success",transport="ldaps"}'
+        values: '0+5x70'
+      - series: 'talaan_logins_total{namespace="ldap",job="t-talaan",instance="t-0",protocol="ldap",result="invalid_credentials",transport="plain"}'
+        values: '0+1x70'
+    alert_rule_test:
+      - eval_time: 65m
+        alertname: TalaanPlainLdapBinds
+        exp_alerts: []
