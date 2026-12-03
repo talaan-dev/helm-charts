@@ -133,6 +133,10 @@ jobs:
           # [password] (0.6.0+): rendered with the server's defaults, absent before; the hash memory check.
           helm template t $c --set image.tag=0.6.0 --set password.requireClasses=3 | grep -q 'require_classes = 3'
           absent '\[password\]' "0.5.x must not get [password]" --set image.tag=0.5.3
+          # [gateway] must-change keys (0.6.0+), absent for older images (they refuse unknown keys).
+          helm template t $c --set modules.gateway=true --set image.tag=0.6.0 --set gateway.changePasswordUrl=/ui/change-password | grep -q 'change_password_url = "/ui/change-password"'
+          helm template t $c --set modules.gateway=true --set image.tag=0.6.0 | grep -q 'allow_pending_password_change = false'
+          absent 'change_password_url|allow_pending_password_change' "0.5.x must not get the gateway must-change keys" --set modules.gateway=true --set image.tag=0.5.3 --set gateway.changePasswordUrl=/x
           refuse "more than half of resources.limits.memory" --set image.tag=0.6.0 --set password.argon2MemoryKib=65536
           helm template t $c --set image.tag=0.6.0 --set password.argon2MemoryKib=65536 --set resources.limits.memory=1Gi | grep -q 'argon2_memory_kib = 65536'
           refuse "not a memory quantity" --set image.tag=0.6.0 --set resources.limits.memory=256MB
