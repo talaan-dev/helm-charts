@@ -8,9 +8,9 @@ helm template t "$c" --set prometheusRule.enabled=true --set image.tag=0.6.0 --s
 import sys, yaml
 r = [d for d in yaml.safe_load_all(sys.stdin) if d and d.get("kind") == "PrometheusRule"][0]
 yaml.safe_dump(r["spec"], sys.stdout, sort_keys=False)' > "$w/rules.yml"
-cp ci/promtool/spray-test.yml ci/promtool/transport-test.yml "$w/"
+cp ci/promtool/spray-test.yml ci/promtool/transport-test.yml ci/promtool/checks-skipped-test.yml "$w/"
 # promtool runs as `nobody` in the container: let it read the (non-secret) rules and tests.
 chmod 755 "$w" && chmod 644 "$w"/*
 img=docker.io/prom/prometheus:v3.5.0@sha256:63805ebb8d2b3920190daf1cb14a60871b16fd38bed42b857a3182bc621f4996
 docker run --rm -v "$w:/w:ro" -w /w --entrypoint promtool "$img" check rules rules.yml
-docker run --rm -v "$w:/w:ro" -w /w --entrypoint promtool "$img" test rules spray-test.yml transport-test.yml
+docker run --rm -v "$w:/w:ro" -w /w --entrypoint promtool "$img" test rules spray-test.yml transport-test.yml checks-skipped-test.yml
