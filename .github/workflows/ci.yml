@@ -131,7 +131,9 @@ jobs:
           ! helm template t $c --set image.tag=0.5.3 | grep -q '\[password\]' || { echo "0.5.x must not get [password]"; exit 1; }
           refuse "more than half of resources.limits.memory" --set image.tag=0.6.0 --set password.argon2MemoryKib=65536
           helm template t $c --set image.tag=0.6.0 --set password.argon2MemoryKib=65536 --set resources.limits.memory=1Gi | grep -q 'argon2_memory_kib = 65536'
-          refuse "use Ki, Mi or Gi" --set image.tag=0.6.0 --set resources.limits.memory=256MB
+          refuse "not a memory quantity" --set image.tag=0.6.0 --set resources.limits.memory=256MB
+          # Any Kubernetes quantity: decimals, Ti/T and up, plain bytes (Carl).
+          for m in 1.5Gi 1Ti 300M 268435456; do helm template t $c --set image.tag=0.6.0 --set resources.limits.memory=$m >/dev/null; done
           # The ServiceMonitor matches exactly one Service (all of them share the common labels).
           n=$(helm template t $c $cl $sec --set lanService.enabled=true --set serviceMonitor.enabled=true \
             | python3 -c 'import sys,yaml;d=[x for x in yaml.safe_load_all(sys.stdin) if x];sm=[x for x in d if x["kind"]=="ServiceMonitor"][0]["spec"]["selector"]["matchLabels"];print(sum(1 for x in d if x["kind"]=="Service" and all(x["metadata"].get("labels",{}).get(k)==v for k,v in sm.items())))')
