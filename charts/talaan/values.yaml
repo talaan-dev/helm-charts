@@ -142,8 +142,8 @@ gateway:
   trustedProxies: []      # CIDRs whose X-Forwarded-For names the client, e.g. ["10.42.0.0/16"]
   # Talaan 0.6.0+: a user who must change their password at the next login gets a 403 with
   # X-Talaan-Reason: password-change-required, or, with changePasswordUrl (an http(s) URL or a path
-  # starting with one /), a 303 there. nginx auth_request can't pass a 303: leave it empty and map the
-  # 403 instead (see the docs). allowPendingPasswordChange lets such users through anyway.
+  # starting with one /), a 303 there. nginx auth_request can't pass a 303: leave it empty and redirect
+  # only that 403 (see the docs). allowPendingPasswordChange lets such users through anyway.
   changePasswordUrl: ""
   allowPendingPasswordChange: false
 

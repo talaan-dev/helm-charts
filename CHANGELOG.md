@@ -35,8 +35,8 @@ All notable changes to this project are documented here. The format follows
 - `gateway.changePasswordUrl` and `gateway.allowPendingPasswordChange` (Talaan 0.6.0+, with `modules.gateway`):
   forward auth refuses a user who must change their password with a 403 (`X-Talaan-Reason:
   password-change-required`), or sends them to `changePasswordUrl` with a 303; nginx `auth_request` can't pass a
-  303, so leave it empty there and map the 403. Talaan refuses a URL that isn't http(s) or a path starting with one
-  `/`.
+  303, so leave it empty there and redirect only the 403s carrying `X-Talaan-Reason: password-change-required` (see
+  the API gateways guide). Talaan refuses a URL that isn't http(s) or a path starting with one `/`.
 
 ### Changed
 - `limits.maxSearchEntries`, `limits.maxPagedEntries`, `limits.searchTimeLimitMs` and `acl.adminOnlyAccountState`
