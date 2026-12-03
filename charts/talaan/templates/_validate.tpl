@@ -95,4 +95,13 @@ and a stray top-level key `dc` appears. Refuse to install a wrong suffix silentl
 {{- fail (printf "password.argon2MemoryKib %d × %d password checks at once = %d MiB, more than half of resources.limits.memory (%s): raise the limit, lower argon2MemoryKib, or lower limits.maxConcurrentHashes" (int64 ($pw.argon2MemoryKib | default 19456)) $n (div $need 1048576) $q) }}
 {{- end }}
 {{- end }}
+{{- /* gateway.changePasswordUrl: what Talaan accepts (config.rs), so a bad value fails the render instead of
+    crash-looping the pods: an http(s) URL, or a path with a single leading / (not //host or /\host:
+    protocol-relative, another site), with no spaces or control characters. */}}
+{{- with (.Values.gateway | default dict).changePasswordUrl }}
+{{- $u := toString . }}
+{{- if or (not (regexMatch `^(https?://|/([^/\\]|$))` $u)) (regexMatch `[\s[:cntrl:]]` $u) }}
+{{- fail (printf "gateway.changePasswordUrl %q: must be an http(s) URL or a path starting with a single /, without spaces" $u) }}
+{{- end }}
+{{- end }}
 {{- end -}}
