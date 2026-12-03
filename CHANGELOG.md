@@ -19,10 +19,10 @@ All notable changes to this project are documented here. The format follows
   `TalaanSlowPasswordSpray` (failed logins above 1 per 10 s for 30 minutes across all members: a slow spray under
   the per-account lockout) and `TalaanIpLocked` (an address locked out after repeated failures). With an older image
   the rules are as before. promtool unit tests in CI.
-- `password.*` (Talaan 0.6.0+): `minLength`, `maxLength`, `requireClasses`, `forbidUid` for every new password, and
-  `argon2MemoryKib`, `argon2Iterations`, `argon2Parallelism` for new hashes (only stronger than the defaults). The
-  render refuses a cost whose password checks (`argon2MemoryKib` × `limits.maxConcurrentHashes`, 4 when 0) would
-  take more than half of `resources.limits.memory`: raise the limit with the cost.
+- `password.*` (Talaan 0.6.0+; ignored with an older image): `minLength`, `maxLength`, `requireClasses`, `forbidUid`
+  for every new password, and `argon2MemoryKib`, `argon2Iterations`, `argon2Parallelism` for new hashes (at least
+  the defaults). The render refuses a cost whose password checks (`argon2MemoryKib` × `limits.maxConcurrentHashes`,
+  4 when 0) would take more than half of `resources.limits.memory`: raise the limit with the cost.
 
 ## talaan-0.6.3 - 2026-12-01 (Talaan 0.5.3)
 
