@@ -78,6 +78,7 @@ jobs:
           helm template t $c --set serviceMonitor.enabled=true --set https.tlsSecret=tls --set serviceMonitor.tlsConfig.serverName=talaan | grep -q 'serverName: talaan'
           helm template t $c --set image.tag=0.5.1 | grep -q 'max_search_entries = 0'
           bash ci/reuse-values-check.sh
+          bash ci/notes-check.sh
           # image.digest pins the image while image.tag still drives the version gates
           d=sha256:$(printf '%064d' 7)
           helm template t $c --set image.tag=0.5.1 --set image.digest=$d | grep -q "talaan:0.5.1@$d"
