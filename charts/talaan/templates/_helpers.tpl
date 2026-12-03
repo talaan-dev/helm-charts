@@ -20,7 +20,11 @@ version (e.g. a digest or "latest") is taken as older, which is always safe. */}
 {{- end -}}
 {{/* "true" when the modern web UI (talaan-web-tailwind) is served. */}}
 {{- define "talaan.tailwind" -}}
-{{- if and .Values.modules.web (eq (toString .Values.web.ui) "tailwind") }}true{{ end -}}
+{{- if and .Values.modules.web (eq (include "talaan.webUi" .) "tailwind") }}true{{ end -}}
+{{- end -}}
+{{/* web.ui, "classic" when unset (--reuse-values from a chart before 0.7.0 has no web.ui). */}}
+{{- define "talaan.webUi" -}}
+{{- if kindIs "invalid" .Values.web.ui }}classic{{ else }}{{ .Values.web.ui }}{{ end -}}
 {{- end -}}
 {{/* "true" when the image knows Talaan 0.5.2's options ([access] admin_only_account_state). */}}
 {{- define "talaan.v052" -}}

@@ -60,10 +60,11 @@ and a stray top-level key `dc` appears. Refuse to install a wrong suffix silentl
 {{- if and .Values.acl.adminOnlyAccountState (not (include "talaan.v052" .)) }}
 {{- fail "acl.adminOnlyAccountState needs image >= 0.5.2 (older images reject the key): raise image.tag or leave it false" }}
 {{- end }}
-{{- if not (has (toString .Values.web.ui) (list "classic" "tailwind")) }}
-{{- fail (printf "web.ui must be classic or tailwind, not %q" (toString .Values.web.ui)) }}
+{{- $ui := include "talaan.webUi" . }}
+{{- if not (has $ui (list "classic" "tailwind")) }}
+{{- fail (printf "web.ui must be classic or tailwind, not %q" $ui) }}
 {{- end }}
-{{- if and (eq (toString .Values.web.ui) "tailwind") (not .Values.modules.web) }}
+{{- if and (eq $ui "tailwind") (not .Values.modules.web) }}
 {{- fail "web.ui=tailwind needs modules.web=true" }}
 {{- end }}
 {{- if and (include "talaan.tailwind" .) (not (include "talaan.v060" .)) }}

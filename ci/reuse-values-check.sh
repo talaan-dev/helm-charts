@@ -12,6 +12,8 @@ for k in ("maxSearchEntries", "maxPagedEntries", "searchTimeLimitMs", "exempt", 
     v["limits"].pop(k, None)
 v["cluster"].pop("maxMessageMib", None)
 v["acl"].pop("adminOnlyAccountState", None)
+v["web"].pop("ui", None)
+v["web"].pop("uiImage", None)
 yaml.safe_dump(v, sys.stdout)' > "$w/old.yaml"
 cl="--set cluster.enabled=true --set replicaCount=3 --set cluster.raftPort=7946 --set cluster.raftTlsSecret=rt"
 # shellcheck disable=SC2086
@@ -22,6 +24,10 @@ done
 # chart 0.6.1 values lack acl.adminOnlyAccountState: 0.5.2 keeps 0.5.1's behaviour.
 grep -qF "admin_only_account_state = false" <<<"$(helm template t "$c" -f "$w/old.yaml" $cl --set image.tag=0.5.2)" \
   || { echo "reuse-values render lacks admin_only_account_state = false"; exit 1; }
+# chart 0.6.x values lack web.ui / web.uiImage: the classic UI, and the render doesn't fail.
+r=$(helm template t "$c" -f "$w/old.yaml" $cl --set image.tag=0.6.0 --set modules.web=true --set web.sessionSecretKey=k) \
+  || { echo "reuse-values render fails without web.ui"; exit 1; }
+! grep -qE 'web-ui|talaan-ui|assets_dir' <<<"$r" || { echo "reuse-values render must stay on the classic UI"; exit 1; }
 # ... and an explicit 0 stays 0 (only a missing key takes the default).
 grep -qF "hash_wait_ms = 0" <<<"$(helm template t "$c" --set image.tag=0.5.1 --set limits.hashWaitMs=0)" \
   || { echo "an explicit hashWaitMs: 0 was replaced"; exit 1; }
