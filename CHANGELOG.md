@@ -24,6 +24,12 @@ All notable changes to this project are documented here. The format follows
   the defaults). The render refuses a cost whose password checks (`argon2MemoryKib` × `limits.maxConcurrentHashes`,
   4 when 0) would take more than half of `resources.limits.memory`: raise the limit with the cost.
 
+### Changed
+- `limits.maxSearchEntries`, `limits.maxPagedEntries`, `limits.searchTimeLimitMs` and `acl.adminOnlyAccountState`
+  default to unset: the image's default applies (off up to Talaan 0.5.x; with 0.6.0, search limits 5000 / 50000 / 10
+  s and only the admin locks, unlocks or disables accounts). Set them to keep 0.5.x's behaviour (`0`, `false`).
+  Under `helm upgrade --reuse-values`, values stored by an older chart (`0`, `false`) stay as they were.
+
 ## talaan-0.6.3 - 2026-12-01 (Talaan 0.5.3)
 
 ### Changed

@@ -163,11 +163,11 @@ limits:
   maxConnections: 4096
   maxConnectionsPerIp: 0
   # Image >= 0.5.1. Searches by anyone but the admin and `exempt` (0 = unlimited): the entries up
-  # to the limit, then sizeLimitExceeded / timeLimitExceeded. Off by default in chart 0.6.x
-  # (image 0.6.0 turns them on). Recommended: 5000, 50000, 10000, with sync accounts in exempt.
-  maxSearchEntries: 0
-  maxPagedEntries: 0
-  searchTimeLimitMs: 0
+  # to the limit, then sizeLimitExceeded / timeLimitExceeded. Unset: the image's default (off up to
+  # 0.5.x; 5000, 50000, 10000 from 0.6.0). Put sync accounts in exempt.
+  maxSearchEntries: null
+  maxPagedEntries: null
+  searchTimeLimitMs: null
   # DNs and groups the search limits don't apply to (sync accounts: Keycloak, Authentik, SSSD).
   # Limits only, access rules still apply; keep an exempt group admin-managed.
   exempt: []
@@ -195,8 +195,9 @@ acl:
   keepDefaultRules: true
   # Talaan 0.5.2+: true = only the configured admin (or the API token) locks, unlocks or disables accounts
   # (talaanLockedUntil, pwdAccountLockedTime, SCIM active), whatever the rules say. Off keeps 0.5.1's behaviour:
-  # a rule that writes those attributes lets its users unlock and disable. Talaan 0.6.0 turns it on by default.
-  adminOnlyAccountState: false
+  # a rule that writes those attributes lets its users unlock and disable. Unset: the image's default
+  # (off up to 0.5.x, on from 0.6.0).
+  adminOnlyAccountState: null
   rules: []
   # - subtree: ou=people,dc=example,dc=org
   #   who: group:cn=helpdesk,ou=groups,dc=example,dc=org

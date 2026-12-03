@@ -115,9 +115,24 @@ data:
     max_connections = {{ .Values.limits.maxConnections }}
     max_connections_per_ip = {{ .Values.limits.maxConnectionsPerIp }}
     {{- if include "talaan.v051" . }}
-    max_search_entries = {{ if kindIs "invalid" .Values.limits.maxSearchEntries }}0{{ else }}{{ int .Values.limits.maxSearchEntries }}{{ end }}
-    max_paged_entries = {{ if kindIs "invalid" .Values.limits.maxPagedEntries }}0{{ else }}{{ int .Values.limits.maxPagedEntries }}{{ end }}
-    search_time_limit_ms = {{ if kindIs "invalid" .Values.limits.searchTimeLimitMs }}0{{ else }}{{ int .Values.limits.searchTimeLimitMs }}{{ end }}
+    {{- /* unset: the image's default (off up to 0.5.x, on from 0.6.0) */}}
+    {{- if not (kindIs "invalid" .Values.limits.maxSearchEntries) }}
+    max_search_entries = {{ int .Values.limits.maxSearchEntries }}
+    {{- else if not (include "talaan.v060" .) }}
+    max_search_entries = 0
+    {{- end }}
+    {{- /* unset: the image's default (off up to 0.5.x, on from 0.6.0) */}}
+    {{- if not (kindIs "invalid" .Values.limits.maxPagedEntries) }}
+    max_paged_entries = {{ int .Values.limits.maxPagedEntries }}
+    {{- else if not (include "talaan.v060" .) }}
+    max_paged_entries = 0
+    {{- end }}
+    {{- /* unset: the image's default (off up to 0.5.x, on from 0.6.0) */}}
+    {{- if not (kindIs "invalid" .Values.limits.searchTimeLimitMs) }}
+    search_time_limit_ms = {{ int .Values.limits.searchTimeLimitMs }}
+    {{- else if not (include "talaan.v060" .) }}
+    search_time_limit_ms = 0
+    {{- end }}
     exempt = {{ .Values.limits.exempt | default list | toJson }}
     max_concurrent_hashes = {{ if kindIs "invalid" .Values.limits.maxConcurrentHashes }}0{{ else }}{{ int .Values.limits.maxConcurrentHashes }}{{ end }}
     hash_wait_ms = {{ if kindIs "invalid" .Values.limits.hashWaitMs }}2000{{ else }}{{ int .Values.limits.hashWaitMs }}{{ end }}
@@ -145,8 +160,12 @@ data:
     [access]
     keep_default_rules = {{ .Values.acl.keepDefaultRules }}
     {{- if include "talaan.v052" . }}
-    {{- /* null under --reuse-values from an older chart: false, as in 0.5.1 */}}
+    {{- /* unset (or null under --reuse-values): the image's default, false before 0.6.0 */}}
+    {{- if not (kindIs "invalid" .Values.acl.adminOnlyAccountState) }}
     admin_only_account_state = {{ if .Values.acl.adminOnlyAccountState }}true{{ else }}false{{ end }}
+    {{- else if not (include "talaan.v060" .) }}
+    admin_only_account_state = false
+    {{- end }}
     {{- end }}
 
     [modules]
