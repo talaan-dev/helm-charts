@@ -122,6 +122,19 @@ data:
     max_concurrent_hashes = {{ if kindIs "invalid" .Values.limits.maxConcurrentHashes }}0{{ else }}{{ int .Values.limits.maxConcurrentHashes }}{{ end }}
     hash_wait_ms = {{ if kindIs "invalid" .Values.limits.hashWaitMs }}2000{{ else }}{{ int .Values.limits.hashWaitMs }}{{ end }}
     {{- end }}
+    {{- if include "talaan.v060" . }}
+    {{- /* An older chart's values (--reuse-values) have no password: the server's defaults. */}}
+    {{- $pw := .Values.password | default dict }}
+
+    [password]
+    min_length = {{ $pw.minLength | default 8 | int }}
+    max_length = {{ $pw.maxLength | default 1024 | int }}
+    require_classes = {{ $pw.requireClasses | default 0 | int }}
+    forbid_uid = {{ $pw.forbidUid | default false }}
+    argon2_memory_kib = {{ $pw.argon2MemoryKib | default 19456 | int }}
+    argon2_iterations = {{ $pw.argon2Iterations | default 2 | int }}
+    argon2_parallelism = {{ $pw.argon2Parallelism | default 1 | int }}
+    {{- end }}
 
     [schema]
     enforce = {{ .Values.schema.enforce }}

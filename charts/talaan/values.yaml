@@ -176,6 +176,19 @@ limits:
   maxConcurrentHashes: 0
   hashWaitMs: 2000
 
+# Talaan 0.6.0+: the rules for every new password (lengths in characters), and the Argon2id cost of
+# new hashes, which can only be raised from these defaults. Each password check holds argon2MemoryKib
+# while it runs, up to limits.maxConcurrentHashes at once (0 = the CPUs, at most 4): the render refuses
+# a cost whose checks would take more than half of resources.limits.memory.
+password:
+  minLength: 8
+  maxLength: 1024
+  requireClasses: 0
+  forbidUid: false
+  argon2MemoryKib: 19456
+  argon2Iterations: 2
+  argon2Parallelism: 1
+
 # Access rules; the built-in ones (users read, users change their own password) stay unless
 # keepDefaultRules is false.
 acl:

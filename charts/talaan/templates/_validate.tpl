@@ -76,4 +76,22 @@ and a stray top-level key `dc` appears. Refuse to install a wrong suffix silentl
 {{- if and .Values.web.uiImage.digest (not (regexMatch "^sha256:[0-9a-f]{64}$" (toString .Values.web.uiImage.digest))) }}
 {{- fail "web.uiImage.digest must be sha256: followed by 64 hex characters" }}
 {{- end }}
+{{- /* Password checks hold argon2MemoryKib each, up to maxConcurrentHashes (0 = up to 4) at once:
+    refuse a cost that would take more than half the container's memory limit (Kyle). */}}
+{{- $pw := .Values.password | default dict }}
+{{- $lim := (.Values.resources | default dict).limits | default dict }}
+{{- if and (include "talaan.v060" .) $lim.memory }}
+{{- $q := toString $lim.memory }}
+{{- $num := regexFind "^[0-9]+" $q | int64 }}
+{{- $unit := trimPrefix (toString $num) $q }}
+{{- $mul := dict "" 1 "Ki" 1024 "Mi" 1048576 "Gi" 1073741824 "K" 1000 "M" 1000000 "G" 1000000000 }}
+{{- if not (hasKey $mul $unit) }}{{ fail (printf "resources.limits.memory %q: use Ki, Mi or Gi (or K, M, G)" $q) }}{{ end }}
+{{- $bytes := mul $num (get $mul $unit) }}
+{{- $n := int (.Values.limits.maxConcurrentHashes | default 0) }}
+{{- if eq $n 0 }}{{ $n = 4 }}{{ end }}
+{{- $need := mul (int64 ($pw.argon2MemoryKib | default 19456)) 1024 $n }}
+{{- if gt $need (div $bytes 2) }}
+{{- fail (printf "password.argon2MemoryKib %d × %d password checks at once = %d MiB, more than half of resources.limits.memory (%s): raise the limit, lower argon2MemoryKib, or lower limits.maxConcurrentHashes" (int64 ($pw.argon2MemoryKib | default 19456)) $n (div $need 1048576) $q) }}
+{{- end }}
+{{- end }}
 {{- end -}}

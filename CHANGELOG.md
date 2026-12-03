@@ -11,14 +11,18 @@ All notable changes to this project are documented here. The format follows
   built files from `web.uiImage` (ghcr.io/talaan-dev/talaan-web-tailwind; `tag` and `digest` required) into an
   emptyDir, which Talaan mounts read-only and serves under `/ui`, with its JSON API under `/ui/api`. `classic` (the
   default) renders none of it. Refused: an unknown `web.ui`, `tailwind` without `modules.web`, with an image older
-  than 0.6.0, without `web.uiImage.tag`, or without `web.uiImage.digest`: the UI is code your admins' browsers run on
-  the login origin, so it must be pinned; if you override the tag, set the matching digest from the
+  than 0.6.0, without `web.uiImage.tag`, or without `web.uiImage.digest`: the UI is code your admins' browsers run
+  on the login origin, so it must be pinned; if you override the tag, set the matching digest from the
   talaan-web-tailwind release (`web.uiImage.allowUnpinned: true` skips this, for testing only).
 - Login alerts for Talaan 0.6.0+ (its `talaan_logins_total` counts every login, over any protocol):
   `TalaanBindFailureSpike` uses it, so failed logins over HTTP count too, not only LDAP binds; new
-  `TalaanSlowPasswordSpray` (failed logins above 1 per 10 s for 30 minutes across all members: a slow spray under the per-account
-  lockout) and `TalaanIpLocked` (an address locked out after repeated failures). With an older image the rules are
-  as before. promtool unit tests in CI.
+  `TalaanSlowPasswordSpray` (failed logins above 1 per 10 s for 30 minutes across all members: a slow spray under
+  the per-account lockout) and `TalaanIpLocked` (an address locked out after repeated failures). With an older image
+  the rules are as before. promtool unit tests in CI.
+- `password.*` (Talaan 0.6.0+): `minLength`, `maxLength`, `requireClasses`, `forbidUid` for every new password, and
+  `argon2MemoryKib`, `argon2Iterations`, `argon2Parallelism` for new hashes (only stronger than the defaults). The
+  render refuses a cost whose password checks (`argon2MemoryKib` × `limits.maxConcurrentHashes`, 4 when 0) would
+  take more than half of `resources.limits.memory`: raise the limit with the cost.
 
 ## talaan-0.6.3 - 2026-12-01 (Talaan 0.5.3)
 
