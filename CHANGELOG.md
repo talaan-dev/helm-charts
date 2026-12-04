@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## Unreleased
 
+## talaan-0.8.0 - 2026-12-04 (Talaan 0.6.2)
+
 ### Changed
 - **Unknown keys now fail the render, listing the key** (`values.schema.json`). A misspelt setting, such as
   `password.minLenght` or `limits.maxSearchEntrys`, used to be ignored silently, so a security setting you thought

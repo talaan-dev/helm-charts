@@ -2,7 +2,7 @@ apiVersion: v2
 name: talaan
 description: "An LDAPv3 + SCIM 2.0 directory server that remembers every change: time-travel search, per-entry history, point-in-time restore"
 type: application
-version: 0.7.2
+version: 0.8.0
 appVersion: "0.6.2"
 home: https://talaan-dev.github.io/
 sources: [https://github.com/talaan-dev/talaan]
@@ -25,6 +25,4 @@ annotations:
       image: ghcr.io/talaan-dev/talaan:0.6.2
   artifacthub.io/changes: |
     - kind: changed
-      description: "Talaan 0.6.2 by default: failed logins run at least one Argon2id check whatever is stored; a lock replicated from another member answers like a wrong password"
-    - kind: fixed
-      description: "Talaan 0.6.2 by default: metrics exist from the start at 0, so alerts see the first event after a restart; time travel starts at the compaction point"
+      description: "values.schema.json: unknown keys fail the render, listing the key; types and ranges are checked. Remove stale keys from your values file before upgrading (--reuse-values carries old keys)"
