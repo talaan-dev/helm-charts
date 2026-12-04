@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## Unreleased
 
+## talaan-0.9.0 - 2026-12-05 (Talaan 0.7.0)
+
+### Changed
+- Talaan 0.7.0 by default. Upgrading rolls the pods once (a new image). On a cluster, check each member's Raft
+  certificate before upgrading: 0.7.0 refuses to start with a CA certificate, or, when `cluster.raftCaKey` gives a
+  CA file (the default, `ca.crt`), one without `serverAuth` (see Talaan's upgrade notes).
+- config-check also runs `group_dns_header` = json and repeated through the server.
+
 ### Added
 - `gateway.groupDnsHeader` (Talaan 0.7.0+): how `X-Talaan-Group-Dns` carries a user's group DNs: `semicolon`
   (default, as before), `json` or `repeated`. Rendered only for a 0.7.0+ image; with the gateway on, `json` or
