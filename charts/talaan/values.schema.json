@@ -1,0 +1,679 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema#",
+  "title": "talaan chart values",
+  "description": "Unknown keys are refused, so a misspelt setting fails the render instead of being ignored.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "global": {
+      "type": "object",
+      "description": "Umbrella-chart globals; not used by this chart."
+    },
+    "image": {
+      "type": "object",
+      "properties": {
+        "repository": {
+          "type": "string"
+        },
+        "tag": {
+          "type": [
+            "string",
+            "number"
+          ]
+        },
+        "digest": {
+          "type": "string"
+        },
+        "pullPolicy": {
+          "type": "string",
+          "enum": [
+            "Always",
+            "IfNotPresent",
+            "Never"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "replicaCount": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "cluster": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "secretKey": {
+          "type": "string"
+        },
+        "snapshotEvery": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "ordinalIds": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "description": "pod ordinal (as a string) -> member id"
+        },
+        "raftPort": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535
+        },
+        "legacyRaftOnHttpPort": {
+          "type": "boolean"
+        },
+        "raftTlsSecret": {
+          "type": "string"
+        },
+        "raftCaKey": {
+          "type": "string"
+        },
+        "insecureRaft": {
+          "type": "boolean"
+        },
+        "maxMessageMib": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4096
+        },
+        "forwardWrites": {
+          "type": "boolean"
+        },
+        "seedFrom": {
+          "type": "string"
+        },
+        "moveRaftPort": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "suffix": {
+      "type": "string",
+      "minLength": 1
+    },
+    "additionalSuffixes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "logFormat": {
+      "type": "string",
+      "enum": [
+        "json",
+        "text"
+      ]
+    },
+    "existingSecret": {
+      "type": "string"
+    },
+    "modules": {
+      "type": "object",
+      "properties": {
+        "api": {
+          "type": "boolean"
+        },
+        "scim": {
+          "type": "boolean"
+        },
+        "metrics": {
+          "type": "boolean"
+        },
+        "webhooks": {
+          "type": "boolean"
+        },
+        "otlp": {
+          "type": "boolean"
+        },
+        "gateway": {
+          "type": "boolean"
+        },
+        "web": {
+          "type": "boolean"
+        },
+        "mcp": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "schema": {
+      "type": "object",
+      "properties": {
+        "enforce": {
+          "type": "boolean"
+        },
+        "nestedGroups": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "web": {
+      "type": "object",
+      "properties": {
+        "sessionSecretKey": {
+          "type": "string"
+        },
+        "secureCookie": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "ui": {
+          "type": "string",
+          "description": "classic or tailwind (the render explains a wrong value)"
+        },
+        "uiImage": {
+          "type": "object",
+          "properties": {
+            "repository": {
+              "type": "string"
+            },
+            "tag": {
+              "type": [
+                "string",
+                "number"
+              ]
+            },
+            "digest": {
+              "type": "string"
+            },
+            "allowUnpinned": {
+              "type": "boolean"
+            },
+            "pullPolicy": {
+              "type": "string",
+              "enum": [
+                "Always",
+                "IfNotPresent",
+                "Never"
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "mcp": {
+      "type": "object",
+      "properties": {
+        "allowWrites": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "https": {
+      "type": "object",
+      "properties": {
+        "tlsSecret": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "lanService": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "LoadBalancer",
+            "NodePort"
+          ]
+        },
+        "annotations": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          }
+        },
+        "externalTrafficPolicy": {
+          "type": "string",
+          "enum": [
+            "Local",
+            "Cluster"
+          ]
+        },
+        "ports": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "ldap",
+              "ldaps",
+              "http"
+            ]
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "proxy": {
+      "type": "object",
+      "properties": {
+        "trusted": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "headerTimeout": {
+          "type": "string",
+          "pattern": "^\\s*[0-9]+\\s*[a-z]+(\\s*[0-9]+\\s*[a-z]+)*\\s*$",
+          "description": "a duration, e.g. 30s, 5m, 1h30m"
+        }
+      },
+      "additionalProperties": false
+    },
+    "gateway": {
+      "type": "object",
+      "properties": {
+        "cacheTtl": {
+          "type": "string",
+          "pattern": "^\\s*[0-9]+\\s*[a-z]+(\\s*[0-9]+\\s*[a-z]+)*\\s*$",
+          "description": "a duration, e.g. 30s, 5m, 1h30m"
+        },
+        "trustedProxies": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "changePasswordUrl": {
+          "type": "string"
+        },
+        "allowPendingPasswordChange": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "otlpEndpoint": {
+      "type": "string"
+    },
+    "webhooks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "minLength": 1
+          },
+          "secretKey": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "url"
+        ]
+      }
+    },
+    "security": {
+      "type": "object",
+      "properties": {
+        "requireTlsForBind": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "accountLockoutFailures": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "accountLockoutSeconds": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "ipLockoutFailures": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "ipLockoutSeconds": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "limits": {
+      "type": "object",
+      "properties": {
+        "requestsPerSecondPerIp": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "burst": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "maxConnections": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "maxConnectionsPerIp": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "maxSearchEntries": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "maxPagedEntries": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "searchTimeLimitMs": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "exempt": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "maxConcurrentHashes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "hashWaitMs": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "password": {
+      "type": "object",
+      "properties": {
+        "minLength": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "maxLength": {
+          "type": "integer",
+          "minimum": 8
+        },
+        "requireClasses": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
+        },
+        "forbidUid": {
+          "type": "boolean"
+        },
+        "argon2MemoryKib": {
+          "type": "integer",
+          "minimum": 19456,
+          "maximum": 1048576
+        },
+        "argon2Iterations": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 10
+        },
+        "argon2Parallelism": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16
+        },
+        "enforceMustChange": {
+          "type": "boolean"
+        },
+        "mustChangeAfterReset": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "acl": {
+      "type": "object",
+      "properties": {
+        "keepDefaultRules": {
+          "type": "boolean"
+        },
+        "adminOnlyAccountState": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          },
+          "description": "Passed to the server as [[acl]] rules; it checks their fields."
+        }
+      },
+      "additionalProperties": false
+    },
+    "ldaps": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "tlsSecret": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "persistence": {
+      "type": "object",
+      "properties": {
+        "size": {
+          "type": "string",
+          "minLength": 1
+        },
+        "storageClass": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "service": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "ldapPort": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535
+        },
+        "ldapsPort": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535
+        },
+        "httpPort": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535
+        },
+        "loadBalancerIP": {
+          "description": "Moved to lanService in chart 0.5.0; the render explains how."
+        },
+        "annotations": {
+          "description": "Moved to lanService in chart 0.5.0; the render explains how."
+        }
+      },
+      "additionalProperties": false
+    },
+    "networkPolicy": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "httpFrom": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "ldapFrom": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "serviceMonitor": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "interval": {
+          "type": "string",
+          "pattern": "^\\s*[0-9]+\\s*[a-z]+(\\s*[0-9]+\\s*[a-z]+)*\\s*$",
+          "description": "a duration, e.g. 30s, 5m, 1h30m"
+        },
+        "labels": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          }
+        },
+        "scheme": {
+          "type": "string",
+          "enum": [
+            "",
+            "http",
+            "https"
+          ]
+        },
+        "tlsConfig": {
+          "type": "object"
+        }
+      },
+      "additionalProperties": false
+    },
+    "grafanaDashboard": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "labels": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          }
+        },
+        "annotations": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "prometheusRule": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "labels": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "alerts": {
+      "type": "object",
+      "properties": {
+        "plainLdapBinds": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "resources": {
+      "type": "object"
+    },
+    "nodeSelector": {
+      "type": "object",
+      "additionalProperties": {
+        "type": [
+          "string",
+          "number",
+          "boolean"
+        ]
+      }
+    },
+    "tolerations": {
+      "type": "array"
+    },
+    "affinity": {
+      "type": "object"
+    }
+  }
+}

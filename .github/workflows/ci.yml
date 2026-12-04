@@ -155,6 +155,15 @@ jobs:
             | python3 -c 'import sys,yaml;d=[x for x in yaml.safe_load_all(sys.stdin) if x];sm=[x for x in d if x["kind"]=="ServiceMonitor"][0]["spec"]["selector"]["matchLabels"];print(sum(1 for x in d if x["kind"]=="Service" and all(x["metadata"].get("labels",{}).get(k)==v for k,v in sm.items())))')
           [ "$n" = 1 ] || { echo "replica layout: the ServiceMonitor selects $n Services"; exit 1; }
           refuse "moved to lanService" --set service.type=LoadBalancer
+          # values.schema.json (chart 0.8.0): a misspelt key fails the render and names the key, at
+          # any depth; the open areas (global, resources, labels...) still take anything.
+          refuse "minLenght" --set password.minLenght=12
+          refuse "maxSearchEntrys" --set limits.maxSearchEntrys=5
+          refuse "replicaCnt" --set replicaCnt=3
+          refuse "argon2MemoryKib" --set password.argon2MemoryKib=1024
+          r --set global.anything=1 --set resources.requests.cpu=50m --set nodeSelector.zone=a \
+            --set grafanaDashboard.annotations.grafana_folder=Talaan --set cluster.ordinalIds.0=7
+          refuse "moved to lanService" --set service.loadBalancerIP=192.0.2.10
           refuse "ldaps.enabled is false" --set lanService.enabled=true --set 'lanService.ports={ldaps}'
 
   # Every rendered config must be one the chart's server version accepts (it refuses unknown
