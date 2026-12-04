@@ -6,6 +6,15 @@ All notable changes to this project are documented here. The format follows
 
 ## Unreleased
 
+### Changed
+- **Unknown keys now fail the render, listing the key** (`values.schema.json`). A misspelt setting, such as
+  `password.minLenght` or `limits.maxSearchEntrys`, used to be ignored silently, so a security setting you thought
+  was on stayed off. Values also get their types and ranges checked (ports, password lengths, the Argon2 cost within
+  the server's limits, `logFormat`, `lanService.ports`). Open on purpose: `global`, `resources`, `nodeSelector`,
+  `tolerations`, `affinity`, labels and annotations, `serviceMonitor.tlsConfig`, `cluster.ordinalIds`, the
+  `networkPolicy` peers and `acl.rules` (the server checks those). **Before upgrading, remove stale keys from your
+  values file**; with `--reuse-values`, keys carried over from older charts fail too.
+
 ## talaan-0.7.2 - 2026-12-04 (Talaan 0.6.2)
 
 ### Changed
