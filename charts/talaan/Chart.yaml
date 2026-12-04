@@ -2,8 +2,8 @@ apiVersion: v2
 name: talaan
 description: "An LDAPv3 + SCIM 2.0 directory server that remembers every change: time-travel search, per-entry history, point-in-time restore"
 type: application
-version: 0.7.0
-appVersion: "0.6.0"
+version: 0.7.1
+appVersion: "0.6.1"
 home: https://talaan-dev.github.io/
 sources: [https://github.com/talaan-dev/talaan]
 keywords: [ldap, scim, directory, identity, directory-server, time-travel, rust]
@@ -22,17 +22,7 @@ annotations:
       url: https://github.com/talaan-dev/helm-charts
   artifacthub.io/images: |
     - name: talaan
-      image: ghcr.io/talaan-dev/talaan:0.6.0
+      image: ghcr.io/talaan-dev/talaan:0.6.1
   artifacthub.io/changes: |
     - kind: security
-      description: "Talaan 0.6.0 by default: its security fixes (memory budget for password checks, protected attributes by OID); read its upgrade notes first"
-    - kind: added
-      description: "web.ui: tailwind (Talaan 0.6.0+): the modern web UI from a digest-pinned image, served read-only"
-    - kind: added
-      description: "password.* (Talaan 0.6.0+): password rules, a stronger-only Argon2 cost, must change at next login; the render refuses a cost that can't fit the memory limit"
-    - kind: added
-      description: "gateway.changePasswordUrl / allowPendingPasswordChange (Talaan 0.6.0+): forward auth refuses a user who must change their password (403, or a 303 to the change form)"
-    - kind: added
-      description: "Login alerts (spray, skipped password checks, opt-in plain-LDAP binds) and an LDAP-logins-by-transport dashboard panel"
-    - kind: changed
-      description: "Search limits and adminOnlyAccountState follow the image's default (on with 0.6.0); don't upgrade with --reuse-values"
+      description: "Talaan 0.6.1 by default: talaan restore and replicas drop values under a protected attribute's numeric OID (security review N1)"
