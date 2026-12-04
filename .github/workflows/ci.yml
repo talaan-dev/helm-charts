@@ -155,6 +155,12 @@ jobs:
             | python3 -c 'import sys,yaml;d=[x for x in yaml.safe_load_all(sys.stdin) if x];sm=[x for x in d if x["kind"]=="ServiceMonitor"][0]["spec"]["selector"]["matchLabels"];print(sum(1 for x in d if x["kind"]=="Service" and all(x["metadata"].get("labels",{}).get(k)==v for k,v in sm.items())))')
           [ "$n" = 1 ] || { echo "replica layout: the ServiceMonitor selects $n Services"; exit 1; }
           refuse "moved to lanService" --set service.type=LoadBalancer
+          # The Raft TLS Secret is mounted item by item: the member's certificate, its key and the CA
+          # certificate, never other keys it holds. (A CA issuer's Secret is still wrong: its tls.key
+          # is the CA's private key; only using the members' own Secret prevents that.)
+          out=$(helm template t $c $cl $sec)
+          echo "$out" | grep -A8 'secretName: rt' | grep -q 'items:' || { echo "raft-tls without items"; exit 1; }
+          [ "$(echo "$out" | grep -A8 'secretName: rt' | grep -c '{ key: ')" = 3 ] || { echo "raft-tls items"; exit 1; }
           # values.schema.json (chart 0.8.0): a misspelt key fails the render and names the key, at
           # any depth; the open areas (global, resources, labels...) still take anything.
           refuse "minLenght" --set password.minLenght=12
