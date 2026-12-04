@@ -143,8 +143,8 @@ spec:
           secret: { secretName: {{ .Values.https.tlsSecret }}, defaultMode: 0400 }
         {{- end }}
         {{- if and .Values.cluster.enabled (include "talaan.raftTlsSecret" .) }}
-        # Only the member's certificate, its key and the CA certificate: never anything else the
-        # Secret holds (a CA issuer's Secret would put the CA's private key in every pod).
+        # Only the member's certificate, its key and the CA certificate. The Secret must be the
+        # members' own: a CA issuer's tls.key is the CA's private key.
         - name: raft-tls
           secret:
             secretName: {{ include "talaan.raftTlsSecret" . }}
