@@ -26,6 +26,8 @@ combos=(
   "$cl $tls --set cluster.moveRaftPort=true"
   "$cl --set cluster.legacyRaftOnHttpPort=true"
   "$cl $tls --set https.tlsSecret=tls --set modules.web=true --set web.sessionSecretKey=web --set cluster.ordinalIds.0=7"
+  "--set modules.gateway=true --set gateway.groupDnsHeader=json"
+  "--set modules.gateway=true --set gateway.groupDnsHeader=repeated"
 )
 n=0
 for args in "${combos[@]}"; do
