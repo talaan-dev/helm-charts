@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## Unreleased
 
+## talaan-0.8.2 - 2026-12-05 (Talaan 0.6.4)
+
+### Changed
+- Talaan 0.6.4 by default: a cluster member that stops while installing a snapshot restarts cleanly, or refuses
+  to start and says what to do, instead of restarting half-installed. No value changes.
+
 ## talaan-0.8.1 - 2026-12-04 (Talaan 0.6.3)
 
 ### Changed
