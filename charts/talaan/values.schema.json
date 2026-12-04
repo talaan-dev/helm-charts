@@ -303,6 +303,14 @@
         },
         "allowPendingPasswordChange": {
           "type": "boolean"
+        },
+        "groupDnsHeader": {
+          "type": "string",
+          "enum": [
+            "semicolon",
+            "json",
+            "repeated"
+          ]
         }
       },
       "additionalProperties": false

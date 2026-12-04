@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## Unreleased
 
+### Added
+- `gateway.groupDnsHeader` (Talaan 0.7.0+): how `X-Talaan-Group-Dns` carries a user's group DNs: `semicolon`
+  (default, as before), `json` or `repeated`. Rendered only for a 0.7.0+ image; the schema allows those three values.
+
 ## talaan-0.8.2 - 2026-12-05 (Talaan 0.6.4)
 
 ### Changed

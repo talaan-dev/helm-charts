@@ -187,6 +187,10 @@ data:
     {{- end }}
     allow_pending_password_change = {{ .Values.gateway.allowPendingPasswordChange | default false }}
     {{- end }}
+    {{- if include "talaan.v070" . }}
+    {{- /* Talaan 0.7.0+: how X-Talaan-Group-Dns carries several DNs (older images refuse unknown keys) */}}
+    group_dns_header = {{ .Values.gateway.groupDnsHeader | default "semicolon" | quote }}
+    {{- end }}
     {{- end }}
     {{- with .Values.acl.rules }}
 

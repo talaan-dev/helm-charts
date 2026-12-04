@@ -18,6 +18,11 @@ version (e.g. a digest or "latest") is taken as older, which is always safe. */}
 {{- $v := .Values.image.tag | default .Chart.AppVersion | toString | trimPrefix "v" -}}
 {{- if and (regexMatch "^[0-9]+\\.[0-9]+\\.[0-9]+$" $v) (semverCompare ">=0.6.0" $v) }}true{{ end -}}
 {{- end -}}
+{{/* "true" when the image is Talaan 0.7.0 or later (gateway.groupDnsHeader). */}}
+{{- define "talaan.v070" -}}
+{{- $v := .Values.image.tag | default .Chart.AppVersion | toString | trimPrefix "v" -}}
+{{- if and (regexMatch "^[0-9]+\\.[0-9]+\\.[0-9]+$" $v) (semverCompare ">=0.7.0" $v) }}true{{ end -}}
+{{- end -}}
 {{/* "true" when the modern web UI (talaan-web-tailwind) is served. */}}
 {{- define "talaan.tailwind" -}}
 {{- if and .Values.modules.web (eq (include "talaan.webUi" .) "tailwind") }}true{{ end -}}
