@@ -25,4 +25,4 @@ annotations:
       image: ghcr.io/talaan-dev/talaan:0.6.1
   artifacthub.io/changes: |
     - kind: security
-      description: "Talaan 0.6.1 by default: talaan restore no longer stores values under a protected attribute's numeric OID (security review N1)"
+      description: "Talaan 0.6.1 by default: talaan restore and replicas drop values under a protected attribute's numeric OID (security review N1)"
