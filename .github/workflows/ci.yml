@@ -142,6 +142,12 @@ jobs:
           refuse "must be an http(s) URL" --set modules.gateway=true --set image.tag=0.6.0 --set gateway.changePasswordUrl=//evil.example/x
           refuse "must be an http(s) URL" --set modules.gateway=true --set image.tag=0.6.0 --set gateway.changePasswordUrl=id.example.org/x
           refuse "more than half of resources.limits.memory" --set image.tag=0.6.0 --set password.argon2MemoryKib=65536
+          # [gateway] group_dns_header (0.7.0+; semver, so 0.10.0 counts); absent before; a non-default form refused before.
+          helm template t $c --set modules.gateway=true --set image.tag=0.7.0 --set gateway.groupDnsHeader=json | grep -q 'group_dns_header = "json"'
+          helm template t $c --set modules.gateway=true --set image.tag=0.10.0 --set gateway.groupDnsHeader=repeated | grep -q 'group_dns_header = "repeated"'
+          absent 'group_dns_header' "0.6.x must not get group_dns_header" --set modules.gateway=true --set image.tag=0.6.4
+          refuse "needs image >= 0.7.0" --set modules.gateway=true --set image.tag=0.6.4 --set gateway.groupDnsHeader=json
+          refuse "must be one of" --set modules.gateway=true --set image.tag=0.7.0 --set gateway.groupDnsHeader=yaml
           helm template t $c --set image.tag=0.6.0 --set password.argon2MemoryKib=65536 --set resources.limits.memory=1Gi | grep -q 'argon2_memory_kib = 65536'
           refuse "not a memory quantity" --set image.tag=0.6.0 --set resources.limits.memory=256MB
           # Any Kubernetes quantity: decimals, Ti/T and up, plain bytes (Carl).
