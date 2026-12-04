@@ -9,9 +9,9 @@ All notable changes to this project are documented here. The format follows
 ### Changed
 - The Raft TLS Secret (`cluster.raftTlsSecret`) is mounted with only `tls.crt`, `tls.key` and the
   `cluster.raftCaKey` item, so nothing else the Secret holds reaches the pods. It must still be the members'
-  certificate Secret, never a CA issuer's: there, `tls.key` is the CA's private key, and it would reach every pod. A
-  key listed there that the Secret lacks (for example `ca.crt`) now stops the pod at mount (ContainerCreating, with
-  an event naming the key) instead of failing when Talaan starts.
+  certificate Secret, never a CA issuer's: there, `tls.key` is the CA's private key, and it would reach every pod.
+  If the Secret lacks one of those three keys (for example `ca.crt`), the pod now stops at mount (ContainerCreating,
+  with an event naming the key) instead of failing when Talaan starts.
 
 ## talaan-0.8.0 - 2026-12-04 (Talaan 0.6.2)
 
