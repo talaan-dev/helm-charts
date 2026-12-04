@@ -6,6 +6,15 @@ All notable changes to this project are documented here. The format follows
 
 ## Unreleased
 
+## talaan-0.7.2 - 2026-12-04 (Talaan 0.6.2)
+
+### Changed
+- Talaan 0.6.2 by default: a failed login runs at least one Argon2id check whatever is stored, and a lock replicated
+  from another member answers like a wrong password (LDAP 49, HTTP 401). Metrics exist from the start at 0, so the
+  chart's alerts see the first event after a restart; time travel starts at the compaction point after
+  `talaan compact`. No value changes.
+- `values.yaml` examples use documentation addresses (`192.0.2.0/24`).
+
 ## talaan-0.7.1 - 2026-12-04 (Talaan 0.6.1)
 
 ### Changed
