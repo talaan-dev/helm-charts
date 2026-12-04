@@ -6,7 +6,7 @@ All notable changes to this project are documented here. The format follows
 
 ## Unreleased
 
-## talaan-0.7.1 - unreleased (Talaan 0.6.1)
+## talaan-0.7.1 - 2026-12-04 (Talaan 0.6.1)
 
 ### Changed
 - Talaan 0.6.1 by default: `talaan restore` and replicas drop values under a protected attribute's numeric OID
