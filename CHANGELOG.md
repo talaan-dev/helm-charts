@@ -6,7 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## Unreleased
 
+## talaan-0.8.1 - 2026-12-04 (Talaan 0.6.3)
+
 ### Changed
+- Talaan 0.6.3 by default: `talaan compact` keeps each entry's state at the cutoff, a replica refuses time
+  travel below its primary's compaction point, and the API gateway's decision cache honours in-memory locks. No
+  value changes.
 - The Raft TLS Secret (`cluster.raftTlsSecret`) is mounted with only `tls.crt`, `tls.key` and the
   `cluster.raftCaKey` item, so nothing else the Secret holds reaches the pods. It must still be the members'
   certificate Secret, never a CA issuer's: there, `tls.key` is the CA's private key, and it would reach every pod.
