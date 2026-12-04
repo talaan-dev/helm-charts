@@ -156,7 +156,8 @@ jobs:
           [ "$n" = 1 ] || { echo "replica layout: the ServiceMonitor selects $n Services"; exit 1; }
           refuse "moved to lanService" --set service.type=LoadBalancer
           # The Raft TLS Secret is mounted item by item: the member's certificate, its key and the CA
-          # certificate, never anything else it holds (a CA issuer's tls.key).
+          # certificate, never other keys it holds. (A CA issuer's Secret is still wrong: its tls.key
+          # is the CA's private key; only using the members' own Secret prevents that.)
           out=$(helm template t $c $cl $sec)
           echo "$out" | grep -A8 'secretName: rt' | grep -q 'items:' || { echo "raft-tls without items"; exit 1; }
           [ "$(echo "$out" | grep -A8 'secretName: rt' | grep -c '{ key: ')" = 3 ] || { echo "raft-tls items"; exit 1; }
