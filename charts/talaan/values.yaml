@@ -147,6 +147,11 @@ gateway:
   # only that 403 (see the docs). allowPendingPasswordChange lets such users through anyway.
   changePasswordUrl: ""
   allowPendingPasswordChange: false
+  # Talaan 0.7.0+: how X-Talaan-Group-Dns carries a user's group DNs. semicolon (default): one header,
+  # DNs joined with ";" (a DN can contain an escaped "\;", so split only on an unescaped one); json:
+  # one header with a JSON array; repeated: one header per group (an empty one when there are none).
+  # With modules.gateway on, json and repeated are refused for an image below 0.7.0 (set image.tag to the version, also with a digest).
+  groupDnsHeader: semicolon
 
 # OTLP/HTTP collector, used when modules.otlp is true.
 otlpEndpoint: http://otel-collector.observability:4318

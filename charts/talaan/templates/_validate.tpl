@@ -60,6 +60,10 @@ and a stray top-level key `dc` appears. Refuse to install a wrong suffix silentl
 {{- if and .Values.acl.adminOnlyAccountState (not (include "talaan.v052" .)) }}
 {{- fail "acl.adminOnlyAccountState needs image >= 0.5.2 (older images reject the key): raise image.tag or leave it false" }}
 {{- end }}
+{{- $gdh := .Values.gateway.groupDnsHeader | default "semicolon" }}
+{{- if and .Values.modules.gateway (ne $gdh "semicolon") (not (include "talaan.v070" .)) }}
+{{- fail (printf "gateway.groupDnsHeader=%s needs image >= 0.7.0 (an older image would send the semicolon form): set image.tag to 0.7.0 or later, or leave it semicolon" $gdh) }}
+{{- end }}
 {{- $ui := include "talaan.webUi" . }}
 {{- if not (has $ui (list "classic" "tailwind")) }}
 {{- fail (printf "web.ui must be classic or tailwind, not %q" $ui) }}
