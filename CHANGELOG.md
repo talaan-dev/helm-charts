@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format follows
 
 ## Unreleased
 
+## talaan-0.9.1 - 2026-12-05 (Talaan 0.7.1)
+
+### Changed
+- Talaan 0.7.1 by default (a patch release: the forward-auth gateway always sends its identity headers and refuses
+  a user or DN a header can't carry; the Raft certificate start-up check refuses a certificate without
+  `serverAuth` even when it is also out of validity). Upgrading rolls the pods once (a new image). No value changes.
+
 ## talaan-0.9.0 - 2026-12-05 (Talaan 0.7.0)
 
 ### Changed
