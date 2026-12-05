@@ -96,3 +96,7 @@ scheme, port or TLS, ordinal ids, any other value) still changes the checksum an
 {{- end -}}
 {{- include (print .Template.BasePath "/configmap.yaml") $ctx | sha256sum -}}
 {{- end -}}
+
+{{- define "talaan.pagingSecret" -}}
+{{- include "talaan.fullname" . }}-paging
+{{- end -}}
