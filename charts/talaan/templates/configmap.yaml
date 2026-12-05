@@ -14,6 +14,7 @@ data:
 
     [ldap]
     listen = "0.0.0.0:3389"
+    paging_key_file = "/etc/talaan/paging/{{ .Values.ldap.paging.existingSecretKey }}"
     {{- if .Values.ldaps.enabled }}
     ldaps_listen = "0.0.0.0:3636"
     tls_cert = "/etc/talaan/tls/tls.crt"

@@ -22,6 +22,10 @@ spec:
       labels: {{- include "talaan.labels" . | nindent 8 }}
       annotations:
         checksum/config: {{ include "talaan.configChecksum" . }}
+        {{- if include "talaan.pagingOwned" . }}
+        # A new generated key rolls the pods (the key is read at start).
+        checksum/paging: {{ include "talaan.pagingChecksum" . | quote }}
+        {{- end }}
     spec:
       automountServiceAccountToken: false
       securityContext:
@@ -108,6 +112,7 @@ spec:
             - { name: data, mountPath: /var/lib/talaan }
             - { name: config, mountPath: /etc/talaan/talaan.toml, subPath: talaan.toml }
             - { name: secret, mountPath: /etc/talaan/secret, readOnly: true }
+            - { name: paging, mountPath: /etc/talaan/paging, readOnly: true }
             {{- if include "talaan.idsFile" . }}
             - { name: cluster-ids, mountPath: /etc/talaan/cluster-ids, readOnly: true }
             {{- end }}
@@ -129,6 +134,8 @@ spec:
           configMap: { name: {{ include "talaan.fullname" . }} }
         - name: secret
           secret: { secretName: {{ .Values.existingSecret }}, defaultMode: 0400 }
+        - name: paging
+          secret: { secretName: {{ include "talaan.pagingSecret" . }}, defaultMode: 0400 }
         {{- if include "talaan.idsFile" . }}
         # Not in checksum/config: a new mapping applies when that pod is deleted, nowhere else.
         - name: cluster-ids
