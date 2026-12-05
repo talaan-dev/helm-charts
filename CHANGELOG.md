@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## Unreleased
 
+### Added
+- A `startupProbe` on `/livez` (`startupProbe.periodSeconds` and `startupProbe.failureThreshold`, 10 s x 60 by
+  default). Until it passes, the liveness probe does not run, so a member that rebuilds its search indexes on
+  start (Talaan's LAYOUT 4 release) is not killed and restarted from zero. The defaults are provisional: set
+  them from the rebuild time measured on a copy of the data before the release.
+
 ## talaan-0.9.1 - 2026-12-05 (Talaan 0.7.1)
 
 ### Changed
