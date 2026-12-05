@@ -14,8 +14,11 @@ helm install talaan oci://ghcr.io/talaan-dev/charts/talaan --set suffix='dc=exam
 * `serviceMonitor.enabled`, `prometheusRule.enabled`, `grafanaDashboard.enabled` wire up
   kube-prometheus-stack.
 * `security.*`, `limits.*` and `acl.rules` set login protection, rate limits and access rules.
-* LDAP paged results: the chart creates the Secret `<release>-talaan-paging` with a random cookie
-  key (`paging-key`, generated once and kept across upgrades by `lookup`; `helm.sh/resource-policy: keep`).
+* LDAP paged results: by default the chart creates the Secret `<release>-talaan-paging` with a random
+  cookie key (`paging-key`, generated once and kept across upgrades by `lookup`; `helm.sh/resource-policy: keep`;
+  a new key rolls the pods). GitOps tools (Argo CD, Flux, `helm template`) must set
+  `ldap.paging.existingSecret` to a Secret you create, because `lookup` returns nothing there and every
+  render would make a new key. Set `ldap.paging.existingSecretKey` if the key has another name.
   It is mounted read-only and set as `ldap.paging_key_file`. Cluster members need the same key, which
   they get from this Secret. Deleting the Secret ends paged LDAP searches in progress. The first Talaan
   release with `paging_key_file` is not out yet; until it is, the chart's config check (which refuses a

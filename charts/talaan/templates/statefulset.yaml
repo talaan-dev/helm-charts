@@ -22,6 +22,10 @@ spec:
       labels: {{- include "talaan.labels" . | nindent 8 }}
       annotations:
         checksum/config: {{ include "talaan.configChecksum" . }}
+        {{- if include "talaan.pagingOwned" . }}
+        # A new generated key rolls the pods (the key is read at start).
+        checksum/paging: {{ include "talaan.pagingChecksum" . | quote }}
+        {{- end }}
     spec:
       automountServiceAccountToken: false
       securityContext:
