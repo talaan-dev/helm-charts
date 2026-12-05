@@ -95,6 +95,11 @@ spec:
             {{- if and .Values.cluster.enabled .Values.cluster.raftPort }}
             - { name: raft, containerPort: {{ int .Values.cluster.raftPort }} }
             {{- end }}
+          # Until this passes the liveness probe does not run: a rebuild of the indexes is not killed.
+          startupProbe:
+            httpGet: { path: /livez, port: http{{ if .Values.https.tlsSecret }}, scheme: HTTPS{{ end }} }
+            periodSeconds: {{ .Values.startupProbe.periodSeconds }}
+            failureThreshold: {{ .Values.startupProbe.failureThreshold }}
           livenessProbe:
             httpGet: { path: /livez, port: http{{ if .Values.https.tlsSecret }}, scheme: HTTPS{{ end }} }
           readinessProbe:

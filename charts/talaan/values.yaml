@@ -293,6 +293,14 @@ resources:
   requests: { cpu: 10m, memory: 32Mi }
   limits: { memory: 256Mi }
 
+# The Talaan release with index LAYOUT 4 rebuilds its search indexes on its first start (LAYOUT 3 to 4). The liveness probe does not run until this startup probe passes, so a rebuild
+# is not killed and restarted from zero. The rebuild runs before the listener opens, so /livez gets
+# no answer until it ends. Allow periodSeconds x failureThreshold of at least 1.5 x the measured
+# rebuild time. PROVISIONAL: the defaults are not measured yet (see the release notes).
+startupProbe:
+  periodSeconds: 10
+  failureThreshold: 60
+
 nodeSelector: {}
 tolerations: []
 affinity: {}

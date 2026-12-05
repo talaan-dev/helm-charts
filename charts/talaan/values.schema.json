@@ -667,6 +667,20 @@
     "resources": {
       "type": "object"
     },
+    "startupProbe": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "periodSeconds": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "failureThreshold": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
     "nodeSelector": {
       "type": "object",
       "additionalProperties": {
