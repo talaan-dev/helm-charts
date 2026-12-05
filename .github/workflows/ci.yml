@@ -10,8 +10,8 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: azure/setup-helm@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: azure/setup-helm@1a275c3b69536ee54be43f2070a358922e12c8d4 # v4.3.1
       - name: Lint and render every chart
         run: |
           for c in charts/*/; do
@@ -185,8 +185,8 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v4
-      - uses: azure/setup-helm@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: azure/setup-helm@1a275c3b69536ee54be43f2070a358922e12c8d4 # v4.3.1
       - name: The server accepts every rendered config
         env:
           GH_TOKEN: ${{ github.token }}
@@ -201,8 +201,8 @@ jobs:
       contents: read
       packages: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: azure/setup-helm@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: azure/setup-helm@1a275c3b69536ee54be43f2070a358922e12c8d4 # v4.3.1
       - name: Package and push to ghcr.io as an OCI chart
         env:
           TAG: ${{ github.ref_name }}
@@ -216,7 +216,7 @@ jobs:
           echo "$TOKEN" | helm registry login ghcr.io -u "$ACTOR" --password-stdin
           helm package "charts/$chart"
           helm push "$chart-$version.tgz" oci://ghcr.io/talaan-dev/charts
-      - uses: oras-project/setup-oras@v1
+      - uses: oras-project/setup-oras@22ce207df3b08e061f537244349aac6ae1d214f6 # v1.2.4
       - name: Artifact Hub verified-publisher metadata
         env:
           TAG: ${{ github.ref_name }}
