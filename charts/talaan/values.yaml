@@ -64,6 +64,7 @@ logFormat: json
 existingSecret: talaan
 
 # LDAP paged-results cookie key (`ldap.paging_key_file`). Cluster members must share it.
+# Rendered only when appVersion is 0.8.0 or later (Talaan 0.7.x refuses the key).
 ldap:
   paging:
     # Secret in this namespace that holds the key under existingSecretKey: at least 32 random

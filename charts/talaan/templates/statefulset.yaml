@@ -112,7 +112,9 @@ spec:
             - { name: data, mountPath: /var/lib/talaan }
             - { name: config, mountPath: /etc/talaan/talaan.toml, subPath: talaan.toml }
             - { name: secret, mountPath: /etc/talaan/secret, readOnly: true }
+            {{- if include "talaan.pagingKey" . }}
             - { name: paging, mountPath: /etc/talaan/paging, readOnly: true }
+            {{- end }}
             {{- if include "talaan.idsFile" . }}
             - { name: cluster-ids, mountPath: /etc/talaan/cluster-ids, readOnly: true }
             {{- end }}
@@ -134,8 +136,10 @@ spec:
           configMap: { name: {{ include "talaan.fullname" . }} }
         - name: secret
           secret: { secretName: {{ .Values.existingSecret }}, defaultMode: 0400 }
+        {{- if include "talaan.pagingKey" . }}
         - name: paging
           secret: { secretName: {{ include "talaan.pagingSecret" . }}, defaultMode: 0400 }
+        {{- end }}
         {{- if include "talaan.idsFile" . }}
         # Not in checksum/config: a new mapping applies when that pod is deleted, nowhere else.
         - name: cluster-ids

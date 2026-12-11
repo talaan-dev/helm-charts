@@ -3,7 +3,7 @@ name: talaan
 description: "An LDAPv3 + SCIM 2.0 directory server that remembers every change: time-travel search, per-entry history, point-in-time restore"
 type: application
 version: 0.10.0
-appVersion: "0.7.1"
+appVersion: "0.7.2"
 home: https://talaan-dev.github.io/
 sources: [https://github.com/talaan-dev/talaan]
 keywords: [ldap, scim, directory, identity, directory-server, time-travel, rust]
@@ -22,7 +22,7 @@ annotations:
       url: https://github.com/talaan-dev/helm-charts
   artifacthub.io/images: |
     - name: talaan
-      image: ghcr.io/talaan-dev/talaan:0.6.4
+      image: ghcr.io/talaan-dev/talaan:0.7.2
   artifacthub.io/changes: |
-    - kind: fixed
-      description: "Talaan 0.6.4 by default: a cluster member that stops while installing a snapshot restarts cleanly (or refuses and says what to do) instead of half-installed"
+    - kind: security
+      description: "Talaan 0.7.2 by default: serde_json 1.0.157 (RUSTSEC-2026-0649, RUSTSEC-2026-0650)"

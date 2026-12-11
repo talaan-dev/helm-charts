@@ -97,6 +97,11 @@ scheme, port or TLS, ordinal ids, any other value) still changes the checksum an
 {{- include (print .Template.BasePath "/configmap.yaml") $ctx | sha256sum -}}
 {{- end -}}
 
+{{- /* The key exists from Talaan 0.8.0 on: 0.7.x refuses the unknown `paging_key_file` (deny_unknown_fields). */ -}}
+{{- define "talaan.pagingKey" -}}
+{{- if semverCompare ">=0.8.0" .Chart.AppVersion }}1{{- end -}}
+{{- end -}}
+
 {{- define "talaan.pagingSecret" -}}
 {{- if .Values.ldap.paging.existingSecret -}}
 {{- .Values.ldap.paging.existingSecret -}}
@@ -107,7 +112,7 @@ scheme, port or TLS, ordinal ids, any other value) still changes the checksum an
 
 {{- /* The chart owns the paging Secret only when no existingSecret is given. */ -}}
 {{- define "talaan.pagingOwned" -}}
-{{- if not .Values.ldap.paging.existingSecret }}1{{- end -}}
+{{- if and (include "talaan.pagingKey" .) (not .Values.ldap.paging.existingSecret) }}1{{- end -}}
 {{- end -}}
 
 {{- /* Checksum of the key the chart generated, from the live Secret. Empty on first render: the
