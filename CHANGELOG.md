@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## Unreleased
 
+### Added
+- LDAP paged results key: `ldap.paging_key_file` on Talaan 0.8.0 and later. The chart creates the Secret
+  `<release>-talaan-paging` with a random key, kept across upgrades (`lookup`), or uses
+  `ldap.paging.existingSecret` (GitOps). Nothing is rendered while `appVersion` is below 0.8.0.
+
 ## talaan-0.9.2 - 2026-12-11 (Talaan 0.7.2)
 
 ### Changed

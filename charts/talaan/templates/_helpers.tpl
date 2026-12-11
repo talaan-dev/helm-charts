@@ -96,3 +96,30 @@ scheme, port or TLS, ordinal ids, any other value) still changes the checksum an
 {{- end -}}
 {{- include (print .Template.BasePath "/configmap.yaml") $ctx | sha256sum -}}
 {{- end -}}
+
+{{- /* The key exists from Talaan 0.8.0 on: 0.7.x refuses the unknown `paging_key_file` (deny_unknown_fields). */ -}}
+{{- define "talaan.pagingKey" -}}
+{{- if semverCompare ">=0.8.0" .Chart.AppVersion }}1{{- end -}}
+{{- end -}}
+
+{{- define "talaan.pagingSecret" -}}
+{{- if .Values.ldap.paging.existingSecret -}}
+{{- .Values.ldap.paging.existingSecret -}}
+{{- else -}}
+{{- include "talaan.fullname" . }}-paging
+{{- end -}}
+{{- end -}}
+
+{{- /* The chart owns the paging Secret only when no existingSecret is given. */ -}}
+{{- define "talaan.pagingOwned" -}}
+{{- if and (include "talaan.pagingKey" .) (not .Values.ldap.paging.existingSecret) }}1{{- end -}}
+{{- end -}}
+
+{{- /* Checksum of the key the chart generated, from the live Secret. Empty on first render: the
+     pods are new then. Used for the pod annotation, so a new key rolls the pods. */ -}}
+{{- define "talaan.pagingChecksum" -}}
+{{- $old := lookup "v1" "Secret" .Release.Namespace (include "talaan.pagingSecret" .) -}}
+{{- if and $old $old.data (hasKey $old.data .Values.ldap.paging.existingSecretKey) -}}
+{{- index $old.data .Values.ldap.paging.existingSecretKey | sha256sum -}}
+{{- end -}}
+{{- end -}}

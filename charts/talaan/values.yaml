@@ -63,6 +63,17 @@ logFormat: json
 # kubectl create secret generic talaan --from-literal=admin-password=... --from-literal=api-token=...
 existingSecret: talaan
 
+# LDAP paged-results cookie key (`ldap.paging_key_file`). Cluster members must share it.
+# Rendered only when appVersion is 0.8.0 or later (Talaan 0.7.x refuses the key).
+ldap:
+  paging:
+    # Secret in this namespace that holds the key under existingSecretKey: at least 32 random
+    # bytes. Set it for GitOps (Argo CD, Flux, plain `helm template`): `lookup` returns nothing
+    # there, so a generated key would change on every render and roll the pods. Empty (default):
+    # the chart generates the key once and keeps it with `lookup` (plain `helm install`/`upgrade`).
+    existingSecret: ""
+    existingSecretKey: paging-key
+
 modules:
   api: true
   scim: true
