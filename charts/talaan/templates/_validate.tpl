@@ -81,7 +81,7 @@ and a stray top-level key `dc` appears. Refuse to install a wrong suffix silentl
 {{- fail "web.uiImage.digest must be sha256: followed by 64 hex characters" }}
 {{- end }}
 {{- /* Password checks hold argon2MemoryKib each, up to maxConcurrentHashes (0 = up to 4) at once:
-    refuse a cost that would take more than half the container's memory limit (Kyle). */}}
+    refuse a cost that would take more than half the container's memory limit. */}}
 {{- $pw := .Values.password | default dict }}
 {{- $lim := (.Values.resources | default dict).limits | default dict }}
 {{- if and (include "talaan.v060" .) $lim.memory }}
