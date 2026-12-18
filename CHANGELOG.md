@@ -6,9 +6,16 @@ All notable changes to this project are documented here. The format follows
 
 ## Unreleased
 
+## talaan-0.10.0 - 2026-12-19 (Talaan 0.8.0)
+
+### Changed
+- Talaan 0.8.0 by default. Upgrading rolls the pods once (a new image). Read the Talaan upgrade guide for 0.8.0 first:
+  the first start rebuilds the index, a rollback's first start needs a 384Mi memory limit, and cluster compaction is
+  not in 0.8.0.
+
 ### Added
 - LDAP paged results key: `ldap.paging_key_file` on Talaan 0.8.0 and later. The chart creates the Secret
-  `<release>-talaan-paging` with a random key, kept across upgrades (`lookup`), or uses
+  `<fullname>-paging` (`<release>-talaan` by default) with a random key, kept across upgrades (`lookup`), or uses
   `ldap.paging.existingSecret` (GitOps). Nothing is rendered while `appVersion` is below 0.8.0.
 
 ## talaan-0.9.2 - 2026-12-11 (Talaan 0.7.2)

@@ -3,7 +3,7 @@ name: talaan
 description: "An LDAPv3 + SCIM 2.0 directory server that remembers every change: time-travel search, per-entry history, point-in-time restore"
 type: application
 version: 0.10.0
-appVersion: "0.7.2"
+appVersion: "0.8.0"
 home: https://talaan-dev.github.io/
 sources: [https://github.com/talaan-dev/talaan]
 keywords: [ldap, scim, directory, identity, directory-server, time-travel, rust]
@@ -12,7 +12,7 @@ annotations:
   artifacthub.io/license: Apache-2.0
   artifacthub.io/category: security
   artifacthub.io/prerelease: "false"
-  artifacthub.io/containsSecurityUpdates: "true"
+  artifacthub.io/containsSecurityUpdates: "false"
   artifacthub.io/links: |
     - name: Documentation
       url: https://talaan-dev.github.io/docs/
@@ -22,7 +22,9 @@ annotations:
       url: https://github.com/talaan-dev/helm-charts
   artifacthub.io/images: |
     - name: talaan
-      image: ghcr.io/talaan-dev/talaan:0.7.2
+      image: ghcr.io/talaan-dev/talaan:0.8.0
   artifacthub.io/changes: |
-    - kind: security
-      description: "Talaan 0.7.2 by default: serde_json 1.0.157 (RUSTSEC-2026-0649, RUSTSEC-2026-0650)"
+    - kind: changed
+      description: "Talaan 0.8.0 by default (see the upgrade guide before upgrading)"
+    - kind: added
+      description: "LDAP paged-results key in a chart-managed Secret (<fullname>-paging), or ldap.paging.existingSecret"
